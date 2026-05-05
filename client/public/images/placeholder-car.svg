@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0ea5e9" stop-opacity=".20"/>
+      <stop offset="1" stop-color="#22c55e" stop-opacity=".14"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" rx="32" fill="url(#g)"/>
+  <g fill="none" stroke="#0f172a" stroke-opacity=".45" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" transform="translate(210 210)">
+    <path d="M80 190l48-128c10-26 36-44 64-44h372c28 0 54 18 64 44l48 128"/>
+    <path d="M128 190h544"/>
+    <path d="M170 350h.01"/>
+    <path d="M630 350h.01"/>
+    <path d="M90 190v120c0 22 18 40 40 40h30"/>
+    <path d="M710 190v120c0 22-18 40-40 40h-30"/>
+  </g>
+  <text x="50%" y="72%" text-anchor="middle" font-family="ui-sans-serif, system-ui" font-size="26" fill="#0f172a" fill-opacity=".55">
+    AutoMart • Demo image placeholder
+  </text>
+</svg>

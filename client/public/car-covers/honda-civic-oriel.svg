@@ -1,0 +1,14 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="720" rx="36" fill="#111827"/>
+  <rect x="48" y="48" width="1104" height="624" rx="28" fill="#18253A"/>
+  <path d="M189 438C189 405 216 378 249 378H392L490 313C510 300 533 293 557 293H748C777 293 805 304 825 325L911 417H956C982 417 1003 438 1003 464V481C1003 506 982 527 957 527H924C918 566 886 594 846 594C806 594 774 566 768 527H420C414 566 382 594 342 594C302 594 270 566 264 527H236C210 527 189 506 189 480V438Z" fill="#F3F4F6"/>
+  <circle cx="342" cy="527" r="56" fill="#111827"/>
+  <circle cx="846" cy="527" r="56" fill="#111827"/>
+  <circle cx="342" cy="527" r="24" fill="#9CA3AF"/>
+  <circle cx="846" cy="527" r="24" fill="#9CA3AF"/>
+  <path d="M462 391L551 331H749C766 331 783 338 796 350L845 397H462V391Z" fill="#60A5FA"/>
+  <path d="M837 417H923C938 417 951 430 951 445V455H855L837 417Z" fill="#2563EB"/>
+  <text x="88" y="120" fill="#93C5FD" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700">HONDA ATLAS PAKISTAN</text>
+  <text x="88" y="188" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="58" font-weight="800">Civic Oriel 1.5L CVT</text>
+  <text x="88" y="236" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="26">2024 • Sedan • Official Pakistan-market seed cover</text>
+</svg>

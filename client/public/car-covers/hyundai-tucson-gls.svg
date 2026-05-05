@@ -1,0 +1,13 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="720" rx="36" fill="#0F172A"/>
+  <rect x="48" y="48" width="1104" height="624" rx="28" fill="#182B40"/>
+  <path d="M176 438C176 403 204 375 239 375H395L499 308C524 292 553 284 583 284H773C807 284 839 298 862 322L939 402H978C1005 402 1027 424 1027 451V485C1027 509 1008 528 984 528H946C940 568 906 598 865 598C824 598 790 568 784 528H407C401 568 367 598 326 598C285 598 251 568 245 528H220C196 528 176 508 176 484V438Z" fill="#F8FAFC"/>
+  <circle cx="326" cy="528" r="58" fill="#0F172A"/>
+  <circle cx="865" cy="528" r="58" fill="#0F172A"/>
+  <circle cx="326" cy="528" r="26" fill="#94A3B8"/>
+  <circle cx="865" cy="528" r="26" fill="#94A3B8"/>
+  <path d="M474 392L566 332C576 325 588 321 601 321H770C790 321 809 328 824 341L870 382V392H474Z" fill="#EF4444"/>
+  <text x="88" y="120" fill="#FCA5A5" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700">HYUNDAI NISHAT</text>
+  <text x="88" y="188" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="58" font-weight="800">Tucson GLS Sport</text>
+  <text x="88" y="236" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="26">2024 • SUV • Official Pakistan-market seed cover</text>
+</svg>

@@ -1,0 +1,13 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="720" rx="36" fill="#0B1120"/>
+  <rect x="48" y="48" width="1104" height="624" rx="28" fill="#132338"/>
+  <path d="M174 440C174 404 203 375 239 375H397L512 305C535 291 562 284 590 284H793C823 284 851 295 874 316L949 388H995C1022 388 1044 410 1044 437V483C1044 508 1024 528 999 528H955C949 568 915 598 874 598C833 598 799 568 793 528H411C405 568 371 598 330 598C289 598 255 568 249 528H219C194 528 174 508 174 483V440Z" fill="#F8FAFC"/>
+  <circle cx="330" cy="528" r="58" fill="#0B1120"/>
+  <circle cx="874" cy="528" r="58" fill="#0B1120"/>
+  <circle cx="330" cy="528" r="26" fill="#94A3B8"/>
+  <circle cx="874" cy="528" r="26" fill="#94A3B8"/>
+  <path d="M482 394L583 331H784C804 331 823 338 838 351L891 386V394H482Z" fill="#38BDF8"/>
+  <text x="88" y="120" fill="#93C5FD" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700">KIA LUCKY MOTORS PAKISTAN</text>
+  <text x="88" y="188" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="58" font-weight="800">Sportage L FWD</text>
+  <text x="88" y="236" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="26">2024 • SUV • Official Pakistan-market seed cover</text>
+</svg>

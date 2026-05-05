@@ -1,0 +1,18 @@
+{
+  "name": "automart-mern",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"cmd /c npm run dev --prefix server\" \"cmd /c npm run dev --prefix client\"",
+    "build": "cmd /c npm run build --prefix client",
+    "start": "cmd /c npm run start --prefix server"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

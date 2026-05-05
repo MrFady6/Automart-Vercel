@@ -1,0 +1,13 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="720" rx="36" fill="#111827"/>
+  <rect x="48" y="48" width="1104" height="624" rx="28" fill="#19273D"/>
+  <path d="M191 437C191 404 218 377 251 377H397L493 312C516 297 542 289 569 289H753C784 289 813 301 834 323L906 401H956C982 401 1003 422 1003 448V480C1003 506 982 527 956 527H920C914 566 882 595 842 595C802 595 770 566 764 527H419C413 566 381 595 341 595C301 595 269 566 263 527H238C212 527 191 506 191 480V437Z" fill="#F8FAFC"/>
+  <circle cx="341" cy="527" r="56" fill="#111827"/>
+  <circle cx="842" cy="527" r="56" fill="#111827"/>
+  <circle cx="341" cy="527" r="24" fill="#94A3B8"/>
+  <circle cx="842" cy="527" r="24" fill="#94A3B8"/>
+  <path d="M464 395L552 330H752C771 330 789 337 804 349L849 386V395H464Z" fill="#F43F5E"/>
+  <text x="88" y="120" fill="#FDA4AF" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700">CHANGAN PAKISTAN</text>
+  <text x="88" y="188" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="58" font-weight="800">Alsvin Lumiere</text>
+  <text x="88" y="236" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="26">2024 • Sedan • Official Pakistan-market seed cover</text>
+</svg>

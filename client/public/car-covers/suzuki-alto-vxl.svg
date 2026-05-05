@@ -1,0 +1,13 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="720" rx="36" fill="#0B1324"/>
+  <rect x="48" y="48" width="1104" height="624" rx="28" fill="#12213A"/>
+  <path d="M227 439C227 410 251 386 280 386H390L468 330C487 316 510 308 534 308H674C703 308 730 320 750 340L809 398H902C933 398 958 423 958 454V480C958 507 936 529 909 529H886C881 565 852 592 816 592C780 592 751 565 746 529H430C425 565 396 592 360 592C324 592 295 565 290 529H276C249 529 227 507 227 480V439Z" fill="#E2E8F0"/>
+  <circle cx="360" cy="529" r="52" fill="#0B1324"/>
+  <circle cx="816" cy="529" r="52" fill="#0B1324"/>
+  <circle cx="360" cy="529" r="22" fill="#94A3B8"/>
+  <circle cx="816" cy="529" r="22" fill="#94A3B8"/>
+  <path d="M454 398L517 347C526 341 537 337 548 337H666C681 337 695 342 707 351L753 387V398H454Z" fill="#10B981"/>
+  <text x="88" y="120" fill="#5EEAD4" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700">PAK SUZUKI</text>
+  <text x="88" y="188" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="58" font-weight="800">Alto VXL AGS</text>
+  <text x="88" y="236" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="26">2024 • Hatchback • Official Pakistan-market seed cover</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="720" rx="36" fill="#0F172A"/>
+  <rect x="48" y="48" width="1104" height="624" rx="28" fill="#13243A"/>
+  <path d="M206 427C206 394 233 367 266 367H402L485 309C502 297 522 291 542 291H739C770 291 799 304 819 328L886 407H943C972 407 996 430 996 459V480C996 500 980 516 960 516H934C931 557 897 588 854 588C811 588 777 557 774 516H430C427 557 393 588 350 588C307 588 273 557 270 516H246C224 516 206 498 206 476V427Z" fill="#F8FAFC"/>
+  <circle cx="350" cy="516" r="58" fill="#0F172A"/>
+  <circle cx="854" cy="516" r="58" fill="#0F172A"/>
+  <circle cx="350" cy="516" r="26" fill="#94A3B8"/>
+  <circle cx="854" cy="516" r="26" fill="#94A3B8"/>
+  <path d="M469 377L531 330C537 325 544 322 551 322H718C740 322 761 332 776 349L819 398H469V377Z" fill="#38BDF8"/>
+  <path d="M816 405H895C913 405 928 420 928 438V447H834L816 405Z" fill="#22C55E"/>
+  <text x="88" y="120" fill="#38BDF8" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700">TOYOTA PAKISTAN</text>
+  <text x="88" y="188" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="58" font-weight="800">Corolla Altis X CVT-i 1.8</text>
+  <text x="88" y="236" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="26">2024 • Sedan • Official Pakistan-market seed cover</text>
+</svg>
