@@ -5,8 +5,9 @@
   "main": "index.js",
   "scripts": {
     "dev": "concurrently \"cmd /c npm run dev --prefix server\" \"cmd /c npm run dev --prefix client\"",
-    "build": "cmd /c npm run build --prefix client",
-    "start": "cmd /c npm run start --prefix server"
+    "build": "npm run build --prefix client && npm run build --prefix server",
+    "start": "cmd /c npm run start --prefix server",
+    "vercel-build": "npm run build --prefix client"
   },
   "keywords": [],
   "author": "",
