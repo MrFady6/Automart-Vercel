@@ -9,6 +9,7 @@ import CarDetailPage from "./pages/CarDetailPage";
 import SellerDashboardPage from "./pages/SellerDashboardPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import ChatPage from "./pages/ChatPage";
+import BuyerProfilePage from "./pages/BuyerProfilePage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
@@ -27,6 +28,14 @@ export default function App() {
           element={
             <ProtectedRoute roles={["buyer", "seller"]}>
               <ChatPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute roles={["buyer"]}>
+              <BuyerProfilePage />
             </ProtectedRoute>
           }
         />

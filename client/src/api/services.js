@@ -36,6 +36,7 @@ export const chatApi = {
   createThread: (listingId) => api.post("/chat/threads", { listingId }),
   createDirectThread: (recipientId) => api.post("/chat/threads/direct", { recipientId }),
   messages: (threadId) => api.get(`/chat/threads/${threadId}/messages`),
+  markSeen: (threadId) => api.post(`/chat/threads/${threadId}/seen`),
 };
 
 export const adminApi = {

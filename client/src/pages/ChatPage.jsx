@@ -12,6 +12,8 @@ export default function ChatPage() {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const [recipientId, setRecipientId] = useState("");
+  const [onlineUserIds, setOnlineUserIds] = useState([]);
+  const [typingUserId, setTypingUserId] = useState("");
 
   const loadThreads = async () => {
     const { data } = await chatApi.threads();
@@ -31,6 +33,7 @@ export default function ChatPage() {
   useEffect(() => {
     if (!selectedThread) return;
     chatApi.messages(selectedThread.id).then(({ data }) => setMessages(data.messages));
+    chatApi.markSeen(selectedThread.id).catch(() => {});
   }, [selectedThread]);
 
   useEffect(() => {
@@ -40,11 +43,34 @@ export default function ChatPage() {
     const handleMessage = (message) => {
       if (message.thread === selectedThread.id) {
         setMessages((current) => [...current, message]);
+        if (message.sender?.id !== user?.id) {
+          socket.emit("thread:seen", { threadId: selectedThread.id });
+        }
       }
+    };
+    const handlePresence = (payload) => setOnlineUserIds(payload.userIds || []);
+    const handleTyping = ({ threadId, userId, isTyping }) => {
+      if (threadId !== selectedThread.id) return;
+      setTypingUserId(isTyping ? userId : "");
+    };
+    const handleSeen = ({ threadId }) => {
+      if (threadId !== selectedThread.id) return;
+      setMessages((current) =>
+        current.map((item) => (item.sender?.id === user?.id ? { ...item, seen: true } : item))
+      );
     };
 
     socket.on("message:new", handleMessage);
-    return () => socket.off("message:new", handleMessage);
+    socket.on("presence:update", handlePresence);
+    socket.on("thread:typing", handleTyping);
+    socket.on("thread:seen", handleSeen);
+    socket.emit("thread:seen", { threadId: selectedThread.id });
+    return () => {
+      socket.off("message:new", handleMessage);
+      socket.off("presence:update", handlePresence);
+      socket.off("thread:typing", handleTyping);
+      socket.off("thread:seen", handleSeen);
+    };
   }, [socket, selectedThread]);
 
   const startDirectChat = async () => {
@@ -58,7 +84,14 @@ export default function ChatPage() {
     event.preventDefault();
     if (!socket || !selectedThread || !text.trim()) return;
     socket.emit("message:send", { threadId: selectedThread.id, text });
+    socket.emit("thread:typing", { threadId: selectedThread.id, isTyping: false });
     setText("");
+  };
+
+  const onTyping = (value) => {
+    setText(value);
+    if (!socket || !selectedThread) return;
+    socket.emit("thread:typing", { threadId: selectedThread.id, isTyping: Boolean(value.trim()) });
   };
 
   if (user?.role === "admin") {
@@ -103,7 +136,10 @@ export default function ChatPage() {
                   onClick={() => setSelectedThread(thread)}
                 >
                   <strong>{thread.kind === "direct" ? thread.otherUser?.name : thread.listing?.title}</strong>
-                  <span>{thread.kind === "direct" ? thread.otherUser?.role : thread.otherUser?.name}</span>
+                  <span>
+                    {thread.kind === "direct" ? thread.otherUser?.role : thread.otherUser?.name}
+                    {onlineUserIds.includes(thread.otherUser?.id) ? " • online" : " • offline"}
+                  </span>
                 </button>
               ))}
             </div>
@@ -120,6 +156,11 @@ export default function ChatPage() {
                     : selectedThread.listing?.title
                   : "Select a thread"}
               </p>
+              {selectedThread?.otherUser ? (
+                <p className="small muted">
+                  {onlineUserIds.includes(selectedThread.otherUser.id) ? "Active now" : "Currently offline"}
+                </p>
+              ) : null}
             </div>
 
             <div className="chat__thread chat__thread--page">
@@ -128,14 +169,18 @@ export default function ChatPage() {
                 return (
                   <div key={message.id} className={`bubble ${mine ? "bubble--me" : ""}`}>
                     <div>{message.text}</div>
-                    <div className="bubble__meta">{mine ? "You" : message.sender?.name} | {new Date(message.createdAt).toLocaleString()}</div>
+                    <div className="bubble__meta">
+                      {mine ? "You" : message.sender?.name} | {new Date(message.createdAt).toLocaleString()}
+                      {mine ? ` | ${message.seen ? "Seen" : "Sent"}` : ""}
+                    </div>
                   </div>
                 );
               })}
+              {typingUserId && typingUserId !== user?.id ? <p className="small muted">Typing...</p> : null}
             </div>
 
             <form className="chat__composer" onSubmit={sendMessage}>
-              <input className="input" value={text} onChange={(event) => setText(event.target.value)} placeholder="Write a message..." />
+              <input className="input" value={text} onChange={(event) => onTyping(event.target.value)} placeholder="Write a message..." />
               <button className="btn btn--primary" type="submit">
                 Send
               </button>

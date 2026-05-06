@@ -26,6 +26,7 @@ export default function MainLayout({ children }) {
           <nav className="navlinks navlinks--pro">
             <NavLink to="/">Home</NavLink>
             <NavLink to="/listings">Used Cars</NavLink>
+            {user?.role === "buyer" ? <NavLink to="/profile">Profile</NavLink> : null}
             {user?.role === "seller" ? <NavLink to="/seller">Seller Dashboard</NavLink> : null}
             {user?.role === "admin" ? <NavLink to="/admin">Admin Dashboard</NavLink> : null}
             {user && user.role !== "admin" ? <NavLink to="/chat">Chat</NavLink> : null}
@@ -82,6 +83,14 @@ export default function MainLayout({ children }) {
               <span>Multan</span>
             </div>
           </div>
+        </div>
+        <div className="container partner-strip">
+          {["Toyota", "Honda", "Suzuki", "Kia", "Hyundai", "Changan", "MG", "Haval"].map((brand) => (
+            <span key={brand} className="partner-chip">
+              <span className="partner-chip__mark">{brand.slice(0, 2).toUpperCase()}</span>
+              {brand}
+            </span>
+          ))}
         </div>
       </footer>
     </div>

@@ -24,6 +24,11 @@ const listingSchema = new mongoose.Schema(
     sourceUrl: { type: String, default: "", trim: true },
     engineNo: { type: String, required: true, trim: true },
     chassisNo: { type: String, required: true, trim: true },
+    verificationDocs: {
+      cnicImage: { type: String, default: "", trim: true },
+      numberPlateImage: { type: String, default: "", trim: true },
+      vehicleBookImage: { type: String, default: "", trim: true },
+    },
     verified: { type: Boolean, default: false },
     suspicious: { type: Boolean, default: false },
     status: { type: String, enum: ["pending", "active", "sold", "disabled"], default: "pending" },

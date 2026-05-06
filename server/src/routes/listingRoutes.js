@@ -90,6 +90,13 @@ async function formatListing(listing, viewer) {
     sourceUrl: populated.sourceUrl,
     engineNo: isPrivileged ? populated.engineNo : maskSensitive(populated.engineNo),
     chassisNo: isPrivileged ? populated.chassisNo : maskSensitive(populated.chassisNo),
+    verificationDocs: isPrivileged
+      ? populated.verificationDocs || {}
+      : {
+          cnicImage: "",
+          numberPlateImage: "",
+          vehicleBookImage: "",
+        },
     verified: populated.verified,
     suspicious: populated.suspicious,
     status: populated.status,
@@ -163,6 +170,16 @@ router.get("/:id", async (req, res) => {
 
 router.post("/", protect, allowRoles("seller", "admin"), async (req, res) => {
   const payload = { ...req.body };
+  const docs = payload.verificationDocs || {};
+  if (
+    req.user.role === "seller" &&
+    (!docs.cnicImage || !docs.numberPlateImage || !docs.vehicleBookImage)
+  ) {
+    return res.status(400).json({
+      message: "Seller verification requires CNIC, number plate, and vehicle copy images.",
+    });
+  }
+
   payload.seller = req.user._id;
   payload.title = payload.title || `${payload.year} ${payload.brand} ${payload.model} ${payload.variant || ""}`.trim();
   payload.images = Array.isArray(payload.images) ? payload.images : [];
@@ -208,6 +225,7 @@ router.patch("/:id", protect, async (req, res) => {
     "sourceUrl",
     "engineNo",
     "chassisNo",
+    "verificationDocs",
     "status",
     "verified",
     "suspicious",

@@ -50,6 +50,7 @@ function serializeThread(thread, currentUserId) {
           name: otherUser.name,
           email: otherUser.email,
           role: otherUser.role,
+          avatar: otherUser.avatar || "",
         }
       : null,
     lastMessageAt: thread.lastMessageAt,
@@ -80,8 +81,8 @@ router.get("/threads", protect, async (req, res) => {
   const filter = { $or: [{ buyer: req.user._id }, { seller: req.user._id }] };
   const threads = await ChatThread.find(filter)
     .populate("listing", "title price images city")
-    .populate("buyer", "name email role")
-    .populate("seller", "name email role")
+    .populate("buyer", "name email role avatar")
+    .populate("seller", "name email role avatar")
     .sort({ lastMessageAt: -1 });
 
   res.json({ threads: threads.map((thread) => serializeThread(thread, String(req.user._id))) });
@@ -103,8 +104,8 @@ router.post("/threads", protect, async (req, res) => {
     seller: listing.seller._id,
   })
     .populate("listing", "title price images city")
-    .populate("buyer", "name email role")
-    .populate("seller", "name email role");
+    .populate("buyer", "name email role avatar")
+    .populate("seller", "name email role avatar");
 
   if (!thread) {
     try {
@@ -117,8 +118,8 @@ router.post("/threads", protect, async (req, res) => {
       });
       thread = await ChatThread.findById(thread._id)
         .populate("listing", "title price images city")
-        .populate("buyer", "name email role")
-        .populate("seller", "name email role");
+        .populate("buyer", "name email role avatar")
+        .populate("seller", "name email role avatar");
     } catch (error) {
       if (error?.code !== 11000) throw error;
       thread = await ChatThread.findOne({
@@ -128,8 +129,8 @@ router.post("/threads", protect, async (req, res) => {
         kind: "listing",
       })
         .populate("listing", "title price images city")
-        .populate("buyer", "name email role")
-        .populate("seller", "name email role");
+        .populate("buyer", "name email role avatar")
+        .populate("seller", "name email role avatar");
     }
   }
 
@@ -158,8 +159,8 @@ router.post("/threads/direct", protect, async (req, res) => {
     kind: "direct",
   })
     .populate("listing", "title price images city")
-    .populate("buyer", "name email role")
-    .populate("seller", "name email role");
+    .populate("buyer", "name email role avatar")
+    .populate("seller", "name email role avatar");
 
   if (!thread) {
     try {
@@ -172,8 +173,8 @@ router.post("/threads/direct", protect, async (req, res) => {
       });
       thread = await ChatThread.findById(thread._id)
         .populate("listing", "title price images city")
-        .populate("buyer", "name email role")
-        .populate("seller", "name email role");
+        .populate("buyer", "name email role avatar")
+        .populate("seller", "name email role avatar");
     } catch (error) {
       if (error?.code !== 11000) throw error;
       thread = await ChatThread.findOne({
@@ -183,8 +184,8 @@ router.post("/threads/direct", protect, async (req, res) => {
         kind: "direct",
       })
         .populate("listing", "title price images city")
-        .populate("buyer", "name email role")
-        .populate("seller", "name email role");
+        .populate("buyer", "name email role avatar")
+        .populate("seller", "name email role avatar");
     }
   }
 
@@ -219,8 +220,29 @@ router.get("/threads/:threadId/messages", protect, async (req, res) => {
         email: message.sender.email,
         role: message.sender.role,
       },
+      seen: Array.isArray(message.seenBy) && message.seenBy.some((id) => String(id) === String(req.user._id)),
     })),
   });
+});
+
+router.post("/threads/:threadId/seen", protect, async (req, res) => {
+  const thread = await ChatThread.findById(req.params.threadId);
+  if (!thread) {
+    return res.status(404).json({ message: "Chat thread not found." });
+  }
+
+  const userId = String(req.user._id);
+  const allowed = [String(thread.buyer), String(thread.seller)].includes(userId);
+  if (!allowed) {
+    return res.status(403).json({ message: "Not authorized for this thread." });
+  }
+
+  await Message.updateMany(
+    { thread: thread._id, sender: { $ne: req.user._id }, seenBy: { $ne: req.user._id } },
+    { $addToSet: { seenBy: req.user._id } }
+  );
+
+  res.json({ message: "Thread marked as seen." });
 });
 
 module.exports = router;

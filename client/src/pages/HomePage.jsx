@@ -1,10 +1,33 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { listingApi, metaApi } from "../api/services";
 import ListingCard from "../components/ListingCard";
 import { useAuth } from "../context/AuthContext";
 
 const browseTabs = ["Category", "City", "Make", "Model", "Budget", "Body Type"];
+const cityCoords = {
+  Lahore: { lat: 31.5204, lon: 74.3587 },
+  Karachi: { lat: 24.8607, lon: 67.0011 },
+  Islamabad: { lat: 33.6844, lon: 73.0479 },
+  Rawalpindi: { lat: 33.5651, lon: 73.0169 },
+  Multan: { lat: 30.1575, lon: 71.5249 },
+  Faisalabad: { lat: 31.4504, lon: 73.135 },
+  Peshawar: { lat: 34.0151, lon: 71.5249 },
+  Quetta: { lat: 30.1798, lon: 66.975 },
+};
+
+function distanceKm(a, b) {
+  const rad = (value) => (value * Math.PI) / 180;
+  const earthRadiusKm = 6371;
+  const dLat = rad(b.lat - a.lat);
+  const dLon = rad(b.lon - a.lon);
+  const lat1 = rad(a.lat);
+  const lat2 = rad(b.lat);
+  const haversine =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return earthRadiusKm * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
+}
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -14,6 +37,8 @@ export default function HomePage() {
   const [localityListings, setLocalityListings] = useState([]);
   const [form, setForm] = useState({ q: "", city: "", brand: "" });
   const [activeBrowseTab, setActiveBrowseTab] = useState("Category");
+  const [geoCity, setGeoCity] = useState("");
+  const [geoStatus, setGeoStatus] = useState("");
 
   useEffect(() => {
     metaApi.options().then(({ data }) => setOptions(data));
@@ -22,8 +47,37 @@ export default function HomePage() {
     });
   }, []);
 
+  const detectNearestCity = useCallback(() => {
+    if (!navigator.geolocation) {
+      setGeoStatus("Location is not supported by this browser.");
+      return;
+    }
+
+    setGeoStatus("Detecting your location...");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const current = { lat: position.coords.latitude, lon: position.coords.longitude };
+        const nearest = Object.entries(cityCoords).sort(
+          (left, right) => distanceKm(current, left[1]) - distanceKm(current, right[1])
+        )[0];
+        if (nearest?.[0]) {
+          setGeoCity(nearest[0]);
+          setForm((currentForm) => ({ ...currentForm, city: currentForm.city || nearest[0] }));
+          setGeoStatus(`Showing cars near ${nearest[0]}.`);
+        }
+      },
+      () => setGeoStatus("Location permission was not granted."),
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+    );
+  }, []);
+
   useEffect(() => {
-    const preferredCity = user?.city || form.city || "";
+    if (user?.city) return;
+    detectNearestCity();
+  }, [detectNearestCity, user?.city]);
+
+  useEffect(() => {
+    const preferredCity = user?.city || form.city || geoCity || "";
     const params = preferredCity ? { city: preferredCity, sort: "popular" } : { sort: "popular" };
     listingApi.list(params).then(({ data }) => {
       setLocalityListings(data.listings.slice(0, 6));
@@ -31,7 +85,7 @@ export default function HomePage() {
         setForm((current) => ({ ...current, city: current.city || data.listings[0].city }));
       }
     });
-  }, [form.city, user?.city]);
+  }, [form.city, geoCity, user?.city]);
 
   const submit = (event) => {
     event.preventDefault();
@@ -48,10 +102,10 @@ export default function HomePage() {
 
   const locationTitle = useMemo(
     () => {
-      const city = user?.city || form.city;
+      const city = user?.city || form.city || geoCity;
       return city ? `Cars recommended for ${city}` : "Location based recommendation";
     },
-    [form.city, user?.city]
+    [form.city, geoCity, user?.city]
   );
 
   const browseCards = useMemo(() => {
@@ -140,6 +194,10 @@ export default function HomePage() {
               Search
             </button>
           </form>
+          <button className="hero-location-btn" type="button" onClick={detectNearestCity}>
+            Use my live location
+          </button>
+          {geoStatus ? <p className="hero-location-note">{geoStatus}</p> : null}
         </div>
       </section>
 
