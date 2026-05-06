@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "db:reset": "node src/seed/resetDatabase.js"
+    "db:reset": "node src/seed/resetDatabase.js",
+    "db:migrate:atlas": "node src/seed/migrateLocalToAtlas.js"
   },
   "keywords": [],
   "author": "",
