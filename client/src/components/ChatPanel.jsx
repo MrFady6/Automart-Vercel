@@ -68,7 +68,7 @@ export default function ChatPanel({ listingId, user, isOwnerView = false }) {
     socket.emit("thread:join", thread.id);
     const handleMessage = (message) => {
       if (message.thread === thread.id) {
-        setMessages((current) => [...current, message]);
+        refreshMessages(thread.id).catch(() => {});
       }
     };
 
@@ -99,9 +99,6 @@ export default function ChatPanel({ listingId, user, isOwnerView = false }) {
     event.preventDefault();
     if (!text.trim()) return;
     await chatApi.sendMessage(thread.id, text.trim());
-    if (socket) {
-      socket.emit("message:send", { threadId: thread.id, text: text.trim() });
-    }
     await refreshMessages(thread.id);
     setText("");
   };

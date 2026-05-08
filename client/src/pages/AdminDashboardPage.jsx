@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
-import { adminApi } from "../api/services";
+import { adminApi, metaApi } from "../api/services";
 
 const initialUserForm = {
   name: "",
@@ -19,6 +19,7 @@ export default function AdminDashboardPage() {
   const [users, setUsers] = useState([]);
   const [listings, setListings] = useState([]);
   const [chatThreads, setChatThreads] = useState([]);
+  const [platformStats, setPlatformStats] = useState(null);
   const [selectedThreadId, setSelectedThreadId] = useState("");
   const [threadMessages, setThreadMessages] = useState([]);
   const [threadReview, setThreadReview] = useState({ reviewStatus: "open", adminNote: "" });
@@ -34,11 +35,13 @@ export default function AdminDashboardPage() {
       adminApi.listings(),
       adminApi.chatThreads(),
     ]);
+    const statsResponse = await metaApi.stats();
     setOverview(overviewResponse.data.overview);
     setDatabase(databaseResponse.data.database);
     setUsers(usersResponse.data.users);
     setListings(listingsResponse.data.listings);
     setChatThreads(chatResponse.data.threads);
+    setPlatformStats(statsResponse.data);
     if (!selectedThreadId && chatResponse.data.threads[0]) {
       setSelectedThreadId(chatResponse.data.threads[0].id);
     }
@@ -166,6 +169,14 @@ export default function AdminDashboardPage() {
                 <Stat label="Chats" value={overview.chats} />
                 <Stat label="Suspicious" value={overview.suspiciousListings} />
               </div>
+              {platformStats ? (
+                <div className="stats-grid">
+                  <Stat label="Visitors" value={platformStats.visitors} />
+                  <Stat label="Buyers" value={platformStats.buyers} />
+                  <Stat label="Sellers" value={platformStats.sellers} />
+                  <Stat label="Admins" value={platformStats.admins} />
+                </div>
+              ) : null}
               <div className="admin-overview-grid">
                 <div className="card">
                   <div className="card__body mini-chart">

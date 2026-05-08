@@ -186,7 +186,7 @@ function hash(index, min, max) {
   return min + ((index * 9301 + 49297) % span);
 }
 
-function generateSampleListings(total = 500) {
+function generateSampleListings(total = 120) {
   const rows = [];
 
   for (let i = 0; i < total; i += 1) {
@@ -232,6 +232,6 @@ function generateSampleListings(total = 500) {
   return rows;
 }
 
-const sampleListings = generateSampleListings(500);
+const sampleListings = generateSampleListings(120);
 
 module.exports = { sampleUsers, sampleListings, BRANDS, CITIES };

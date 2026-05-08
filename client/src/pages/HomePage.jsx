@@ -60,15 +60,13 @@ export default function HomePage() {
   const [activeBrowseTab, setActiveBrowseTab] = useState("Category");
   const [geoCity, setGeoCity] = useState("");
   const [geoStatus, setGeoStatus] = useState("");
-  const [stats, setStats] = useState(null);
 
   useEffect(() => {
     metaApi.options().then(({ data }) => setOptions(data));
-    metaApi.stats().then(({ data }) => setStats(data));
     listingApi.list({ sort: "popular" }).then(({ data }) => {
       setListings(data.listings.slice(0, 12));
     });
-  }, [options.cities]);
+  }, []);
 
   const detectNearestCity = useCallback(() => {
     if (!navigator.geolocation) {
@@ -115,7 +113,7 @@ export default function HomePage() {
       () => setGeoStatus("Location permission was not granted."),
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
     );
-  }, []);
+  }, [options.cities]);
 
   useEffect(() => {
     if (user?.city) return;
@@ -271,17 +269,6 @@ export default function HomePage() {
       </section>
 
       <section className="section">
-        <div className="container">
-          <div className="stats-grid home-stats-grid">
-            <StatMini label="Visitors" value={stats?.visitors ?? 0} />
-            <StatMini label="Buyers" value={stats?.buyers ?? 0} />
-            <StatMini label="Sellers" value={stats?.sellers ?? 0} />
-            <StatMini label="Admins" value={stats?.admins ?? 0} />
-          </div>
-        </div>
-      </section>
-
-      <section className="section">
         <div className="container browse-box">
           <div className="section-head">
             <div>
@@ -356,16 +343,5 @@ export default function HomePage() {
         </div>
       </section>
     </>
-  );
-}
-
-function StatMini({ label, value }) {
-  return (
-    <div className="card">
-      <div className="card__body">
-        <p className="card__sub">{label}</p>
-        <p className="metric">{Number(value || 0).toLocaleString()}</p>
-      </div>
-    </div>
   );
 }

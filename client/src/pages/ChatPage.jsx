@@ -55,7 +55,7 @@ export default function ChatPage() {
     socket.emit("thread:join", selectedThread.id);
     const handleMessage = (message) => {
       if (message.thread === selectedThread.id) {
-        setMessages((current) => [...current, message]);
+        refreshMessages(selectedThread.id).catch(() => {});
         if (message.sender?.id !== user?.id) {
           socket.emit("thread:seen", { threadId: selectedThread.id });
         }
@@ -98,10 +98,7 @@ export default function ChatPage() {
     event.preventDefault();
     if (!selectedThread || !text.trim()) return;
     await chatApi.sendMessage(selectedThread.id, text.trim());
-    if (socket) {
-      socket.emit("message:send", { threadId: selectedThread.id, text: text.trim() });
-      socket.emit("thread:typing", { threadId: selectedThread.id, isTyping: false });
-    }
+    if (socket) socket.emit("thread:typing", { threadId: selectedThread.id, isTyping: false });
     await refreshMessages(selectedThread.id);
     setText("");
   };
