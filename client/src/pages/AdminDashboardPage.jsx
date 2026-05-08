@@ -121,6 +121,20 @@ export default function AdminDashboardPage() {
     () => chatThreads.find((thread) => thread.id === selectedThreadId) || null,
     [chatThreads, selectedThreadId]
   );
+  const overviewChart = useMemo(() => {
+    if (!overview) return [];
+    const points = [
+      { label: "Users", value: Number(overview.users || 0), color: "#0ea5e9" },
+      { label: "Listings", value: Number(overview.listings || 0), color: "#22c55e" },
+      { label: "Chats", value: Number(overview.chats || 0), color: "#a855f7" },
+      { label: "Suspicious", value: Number(overview.suspiciousListings || 0), color: "#f97316" },
+    ];
+    const maxValue = Math.max(...points.map((item) => item.value), 1);
+    return points.map((item) => ({
+      ...item,
+      height: Math.max(8, Math.round((item.value / maxValue) * 150)),
+    }));
+  }, [overview]);
 
   return (
     <section className="section">
@@ -145,12 +159,31 @@ export default function AdminDashboardPage() {
           </div>
 
           {overview && activeSection === "overview" ? (
-            <div className="stats-grid">
-              <Stat label="Users" value={overview.users} />
-              <Stat label="Listings" value={overview.listings} />
-              <Stat label="Chats" value={overview.chats} />
-              <Stat label="Suspicious" value={overview.suspiciousListings} />
-            </div>
+            <>
+              <div className="stats-grid">
+                <Stat label="Users" value={overview.users} />
+                <Stat label="Listings" value={overview.listings} />
+                <Stat label="Chats" value={overview.chats} />
+                <Stat label="Suspicious" value={overview.suspiciousListings} />
+              </div>
+              <div className="card">
+                <div className="card__body">
+                  <p className="section-title">Overview Chart</p>
+                  <div className="divider" />
+                  <div className="admin-chart">
+                    {overviewChart.map((item) => (
+                      <div className="admin-chart__item" key={item.label}>
+                        <div className="admin-chart__bar-wrap">
+                          <div className="admin-chart__bar" style={{ height: `${item.height}px`, background: item.color }} />
+                        </div>
+                        <strong className="admin-chart__value">{item.value}</strong>
+                        <span className="admin-chart__label">{item.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </>
           ) : null}
 
           {database && activeSection === "database" ? (

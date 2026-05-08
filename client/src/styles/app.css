@@ -1030,6 +1030,46 @@ body {
   gap: 8px;
 }
 
+.admin-chart {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+  min-height: 210px;
+}
+
+.admin-chart__item {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.admin-chart__bar-wrap {
+  width: 100%;
+  min-height: 160px;
+  border-radius: 10px;
+  background: #eef3f8;
+  border: 1px solid #dfe7f0;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.admin-chart__bar {
+  width: 100%;
+  border-radius: 10px 10px 0 0;
+}
+
+.admin-chart__value {
+  font-size: 14px;
+  color: #1d2a37;
+}
+
+.admin-chart__label {
+  font-size: 12px;
+  color: #6a7887;
+}
+
 .partner-chip__mark {
   width: 30px;
   height: 30px;

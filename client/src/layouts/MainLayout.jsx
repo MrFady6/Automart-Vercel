@@ -84,14 +84,6 @@ export default function MainLayout({ children }) {
             </div>
           </div>
         </div>
-        <div className="container partner-strip">
-          {["Toyota", "Honda", "Suzuki", "Kia", "Hyundai", "Changan", "MG", "Haval"].map((brand) => (
-            <span key={brand} className="partner-chip">
-              <span className="partner-chip__mark">{brand.slice(0, 2).toUpperCase()}</span>
-              {brand}
-            </span>
-          ))}
-        </div>
       </footer>
     </div>
   );

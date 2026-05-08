@@ -87,6 +87,11 @@ export default function ListingFormModal({
   if (!open) return null;
 
   const setField = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+  const normalizeUploadUrl = (url) => {
+    if (!url) return "";
+    if (/^https?:\/\//i.test(url) || /^data:/i.test(url)) return url;
+    return `${import.meta.env.VITE_SOCKET_URL || window.location.origin}${url}`;
+  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -101,9 +106,7 @@ export default function ListingFormModal({
         const data = new FormData();
         files.forEach((file) => data.append("images", file));
         const response = await uploadApi.uploadImages(data);
-        uploadedUrls = response.data.urls.map(
-          (url) => `${import.meta.env.VITE_SOCKET_URL || "http://localhost:5000"}${url}`
-        );
+        uploadedUrls = response.data.urls.map((url) => normalizeUploadUrl(url));
       }
 
       const uploadSingleDoc = async (file) => {
@@ -112,7 +115,7 @@ export default function ListingFormModal({
         data.append("images", file);
         const response = await uploadApi.uploadImages(data);
         const url = response.data.urls?.[0];
-        return url ? `${import.meta.env.VITE_SOCKET_URL || "http://localhost:5000"}${url}` : "";
+        return url ? normalizeUploadUrl(url) : "";
       };
 
       cnicDocUrl = (await uploadSingleDoc(cnicFile)) || cnicDocUrl;
