@@ -4,6 +4,7 @@ const User = require("../models/User");
 const Listing = require("../models/Listing");
 const ChatThread = require("../models/ChatThread");
 const Message = require("../models/Message");
+const SiteMetric = require("../models/SiteMetric");
 const { seedDatabase } = require("./seedDatabase");
 
 async function reset() {
@@ -13,6 +14,7 @@ async function reset() {
     ChatThread.deleteMany({}),
     Listing.deleteMany({}),
     User.deleteMany({}),
+    SiteMetric.deleteMany({}),
   ]);
   await seedDatabase();
   console.log("Database reset and reseeded successfully.");

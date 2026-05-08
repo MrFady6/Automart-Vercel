@@ -290,7 +290,7 @@ body {
 
 .hero-pakwheels__search {
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr auto;
+  grid-template-columns: 1.6fr 1fr auto;
   gap: 0;
   max-width: 960px;
   margin: 0 auto;

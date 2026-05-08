@@ -56,7 +56,7 @@ export default function HomePage() {
   const [options, setOptions] = useState({ brands: [], cities: [], bodyTypes: [] });
   const [listings, setListings] = useState([]);
   const [localityListings, setLocalityListings] = useState([]);
-  const [form, setForm] = useState({ q: "", city: "", brand: "" });
+  const [form, setForm] = useState({ q: "", city: "" });
   const [activeBrowseTab, setActiveBrowseTab] = useState("Category");
   const [geoCity, setGeoCity] = useState("");
   const [geoStatus, setGeoStatus] = useState("");
@@ -66,6 +66,11 @@ export default function HomePage() {
     listingApi.list({ sort: "popular" }).then(({ data }) => {
       setListings(data.listings.slice(0, 12));
     });
+    if (!sessionStorage.getItem("automart_visit_counted")) {
+      metaApi.visit().finally(() => {
+        sessionStorage.setItem("automart_visit_counted", "1");
+      });
+    }
   }, []);
 
   const detectNearestCity = useCallback(() => {
@@ -116,9 +121,10 @@ export default function HomePage() {
   }, [options.cities]);
 
   useEffect(() => {
+    if (!user) return;
     if (user?.city) return;
     detectNearestCity();
-  }, [detectNearestCity, user?.city]);
+  }, [detectNearestCity, user, user?.city]);
 
   useEffect(() => {
     const preferredCity = user?.city || form.city || geoCity || "";
@@ -136,7 +142,6 @@ export default function HomePage() {
     const params = new URLSearchParams();
     if (form.q) params.set("q", form.q);
     if (form.city) params.set("city", form.city);
-    if (form.brand) params.set("brand", form.brand);
     navigate(`/listings${params.toString() ? `?${params.toString()}` : ""}`);
   };
 
@@ -224,24 +229,11 @@ export default function HomePage() {
                 <option key={city}>{city}</option>
               ))}
             </select>
-            <select
-              className="hero-pakwheels__field"
-              value={form.brand}
-              onChange={(event) => setForm((current) => ({ ...current, brand: event.target.value }))}
-            >
-              <option value="">All Makes</option>
-              {options.brands.map((brand) => (
-                <option key={brand}>{brand}</option>
-              ))}
-            </select>
             <button className="hero-pakwheels__button" type="submit">
               Search
             </button>
           </form>
-          <button className="hero-location-btn" type="button" onClick={detectNearestCity}>
-            Use my live location
-          </button>
-          {geoStatus ? <p className="hero-location-note">{geoStatus}</p> : null}
+          {user ? (geoStatus ? <p className="hero-location-note">{geoStatus}</p> : null) : null}
         </div>
       </section>
 

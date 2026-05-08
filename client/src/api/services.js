@@ -12,6 +12,7 @@ export const authApi = {
 export const metaApi = {
   options: () => api.get("/meta"),
   stats: () => api.get("/meta/stats"),
+  visit: () => api.post("/meta/visit"),
 };
 
 export const listingApi = {
