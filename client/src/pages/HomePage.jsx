@@ -5,6 +5,27 @@ import ListingCard from "../components/ListingCard";
 import { useAuth } from "../context/AuthContext";
 
 const browseTabs = ["Category", "City", "Make", "Model", "Budget", "Body Type"];
+const googleMapsKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "";
+const iconMap = {
+  Category: "🧩",
+  City: "📍",
+  Model: "🔤",
+  Budget: "💰",
+  "Body Type": "🚗",
+};
+const makeLogos = {
+  Toyota: "https://cdn.simpleicons.org/toyota",
+  Honda: "https://cdn.simpleicons.org/honda",
+  Suzuki: "https://cdn.simpleicons.org/suzuki",
+  Hyundai: "https://cdn.simpleicons.org/hyundai",
+  Kia: "https://cdn.simpleicons.org/kia",
+  Nissan: "https://cdn.simpleicons.org/nissan",
+  Changan: "https://logo.clearbit.com/changan.com",
+  MG: "https://logo.clearbit.com/mgmotor.eu",
+  BMW: "https://cdn.simpleicons.org/bmw",
+  Mercedes: "https://cdn.simpleicons.org/mercedes",
+  Audi: "https://cdn.simpleicons.org/audi",
+};
 const cityCoords = {
   Lahore: { lat: 31.5204, lon: 74.3587 },
   Karachi: { lat: 24.8607, lon: 67.0011 },
@@ -39,13 +60,15 @@ export default function HomePage() {
   const [activeBrowseTab, setActiveBrowseTab] = useState("Category");
   const [geoCity, setGeoCity] = useState("");
   const [geoStatus, setGeoStatus] = useState("");
+  const [stats, setStats] = useState(null);
 
   useEffect(() => {
     metaApi.options().then(({ data }) => setOptions(data));
+    metaApi.stats().then(({ data }) => setStats(data));
     listingApi.list({ sort: "popular" }).then(({ data }) => {
       setListings(data.listings.slice(0, 12));
     });
-  }, []);
+  }, [options.cities]);
 
   const detectNearestCity = useCallback(() => {
     if (!navigator.geolocation) {
@@ -55,8 +78,31 @@ export default function HomePage() {
 
     setGeoStatus("Detecting your location...");
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      async (position) => {
         const current = { lat: position.coords.latitude, lon: position.coords.longitude };
+        if (googleMapsKey) {
+          try {
+            const geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${current.lat},${current.lon}&key=${googleMapsKey}`;
+            const response = await fetch(geocodeUrl);
+            const payload = await response.json();
+            const cityComponent = payload?.results
+              ?.flatMap((result) => result.address_components || [])
+              .find((item) => item.types?.includes("locality") || item.types?.includes("administrative_area_level_2"));
+            if (cityComponent?.long_name) {
+              const matchedCity = options.cities.find((city) =>
+                cityComponent.long_name.toLowerCase().includes(city.toLowerCase())
+              );
+              if (matchedCity) {
+                setGeoCity(matchedCity);
+                setForm((currentForm) => ({ ...currentForm, city: currentForm.city || matchedCity }));
+                setGeoStatus(`Showing cars near ${matchedCity} (Google Maps).`);
+                return;
+              }
+            }
+          } catch (error) {
+            // Fallback to nearest city calculation.
+          }
+        }
         const nearest = Object.entries(cityCoords).sort(
           (left, right) => distanceKm(current, left[1]) - distanceKm(current, right[1])
         )[0];
@@ -111,41 +157,41 @@ export default function HomePage() {
   const browseCards = useMemo(() => {
     const models = [...new Set(listings.map((item) => item.model).filter(Boolean))].slice(0, 12);
 
-    const mapCard = (label, query = {}) => ({ label, query });
+    const mapCard = (label, query = {}, meta = {}) => ({ label, query, ...meta });
 
     switch (activeBrowseTab) {
       case "City":
-        return options.cities.slice(0, 12).map((city) => mapCard(city, { city }));
+        return options.cities.slice(0, 12).map((city) => mapCard(city, { city }, { mode: "text" }));
       case "Make":
-        return options.brands.slice(0, 12).map((brand) => mapCard(brand, { brand }));
+        return options.brands.slice(0, 12).map((brand) => mapCard(brand, { brand }, { logo: makeLogos[brand], mode: "logo" }));
       case "Model":
-        return models.map((model) => mapCard(model, { q: model }));
+        return models.map((model) => mapCard(model, { q: model }, { mode: "text" }));
       case "Budget":
         return [
-          mapCard("Under 30 Lacs", { maxPrice: 3000000 }),
-          mapCard("30 to 50 Lacs", { minPrice: 3000000, maxPrice: 5000000 }),
-          mapCard("50 to 80 Lacs", { minPrice: 5000000, maxPrice: 8000000 }),
-          mapCard("80 Lacs+", { minPrice: 8000000 }),
-          mapCard("Budget Cars", { maxPrice: 2500000 }),
-          mapCard("Family Budget", { maxPrice: 4500000, bodyType: "Sedan" }),
+          mapCard("Under 30 Lacs", { maxPrice: 3000000 }, { mode: "text" }),
+          mapCard("30 to 50 Lacs", { minPrice: 3000000, maxPrice: 5000000 }, { mode: "text" }),
+          mapCard("50 to 80 Lacs", { minPrice: 5000000, maxPrice: 8000000 }, { mode: "text" }),
+          mapCard("80 Lacs+", { minPrice: 8000000 }, { mode: "text" }),
+          mapCard("Budget Cars", { maxPrice: 2500000 }, { mode: "text" }),
+          mapCard("Family Budget", { maxPrice: 4500000, bodyType: "Sedan" }, { mode: "text" }),
         ];
       case "Body Type":
-        return options.bodyTypes.slice(0, 12).map((bodyType) => mapCard(bodyType, { bodyType }));
+        return options.bodyTypes.slice(0, 12).map((bodyType) => mapCard(bodyType, { bodyType }, { icon: "🚘", mode: "icon" }));
       case "Category":
       default:
         return [
-          mapCard("5 Seater", { q: "5 Seater" }),
-          mapCard("Automatic Cars", { transmission: "Automatic" }),
-          mapCard("Family Cars", { bodyType: "SUV" }),
-          mapCard("Big Cars", { bodyType: "SUV" }),
-          mapCard("Small Cars", { bodyType: "Hatchback" }),
-          mapCard("5 Door", { q: "5 Door" }),
-          mapCard("Old Cars", { maxYear: 2018 }),
-          mapCard("4 Door", { q: "4 Door" }),
-          mapCard("Imported Cars", { q: "Imported" }),
-          mapCard("1000cc Cars", { q: "1000cc" }),
-          mapCard("1300cc Cars", { q: "1300cc" }),
-          mapCard("Japanese Cars", { q: "Japanese" }),
+          mapCard("5 Seater", { q: "5 Seater" }, { icon: "🧩", mode: "icon" }),
+          mapCard("Automatic Cars", { transmission: "Automatic" }, { icon: "🧩", mode: "icon" }),
+          mapCard("Family Cars", { bodyType: "SUV" }, { icon: "🧩", mode: "icon" }),
+          mapCard("Big Cars", { bodyType: "SUV" }, { icon: "🧩", mode: "icon" }),
+          mapCard("Small Cars", { bodyType: "Hatchback" }, { icon: "🧩", mode: "icon" }),
+          mapCard("5 Door", { q: "5 Door" }, { icon: "🧩", mode: "icon" }),
+          mapCard("Old Cars", { maxYear: 2018 }, { icon: "🧩", mode: "icon" }),
+          mapCard("4 Door", { q: "4 Door" }, { icon: "🧩", mode: "icon" }),
+          mapCard("Imported Cars", { q: "Imported" }, { icon: "🧩", mode: "icon" }),
+          mapCard("1000cc Cars", { q: "1000cc" }, { icon: "🧩", mode: "icon" }),
+          mapCard("1300cc Cars", { q: "1300cc" }, { icon: "🧩", mode: "icon" }),
+          mapCard("Japanese Cars", { q: "Japanese" }, { icon: "🧩", mode: "icon" }),
         ];
     }
   }, [activeBrowseTab, listings, options.bodyTypes, options.brands, options.cities]);
@@ -225,6 +271,17 @@ export default function HomePage() {
       </section>
 
       <section className="section">
+        <div className="container">
+          <div className="stats-grid home-stats-grid">
+            <StatMini label="Visitors" value={stats?.visitors ?? 0} />
+            <StatMini label="Buyers" value={stats?.buyers ?? 0} />
+            <StatMini label="Sellers" value={stats?.sellers ?? 0} />
+            <StatMini label="Admins" value={stats?.admins ?? 0} />
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
         <div className="container browse-box">
           <div className="section-head">
             <div>
@@ -253,7 +310,13 @@ export default function HomePage() {
                 className="browse-card"
                 onClick={() => goToListings(item.query)}
               >
-                <span className="browse-card__icon" />
+                {item.mode === "logo" && item.logo ? (
+                  <img className="browse-card__logo" src={item.logo} alt={item.label} />
+                ) : item.mode === "icon" ? (
+                  <span className="browse-card__text-icon">{item.icon || iconMap[activeBrowseTab] || "🚗"}</span>
+                ) : (
+                  <span className="browse-card__icon" />
+                )}
                 <strong>{item.label}</strong>
               </button>
             ))}
@@ -293,5 +356,16 @@ export default function HomePage() {
         </div>
       </section>
     </>
+  );
+}
+
+function StatMini({ label, value }) {
+  return (
+    <div className="card">
+      <div className="card__body">
+        <p className="card__sub">{label}</p>
+        <p className="metric">{Number(value || 0).toLocaleString()}</p>
+      </div>
+    </div>
   );
 }

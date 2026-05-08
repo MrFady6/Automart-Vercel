@@ -10,6 +10,11 @@ export default function ChatPanel({ listingId, user, isOwnerView = false }) {
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(true);
 
+  const refreshMessages = async (threadId) => {
+    const messageResponse = await chatApi.messages(threadId);
+    setMessages(messageResponse.data.messages);
+  };
+
   useEffect(() => {
     if (!user || user.role === "admin") {
       setLoading(false);
@@ -34,9 +39,7 @@ export default function ChatPanel({ listingId, user, isOwnerView = false }) {
 
         setThread(currentThread);
         if (currentThread) {
-          const messageResponse = await chatApi.messages(currentThread.id);
-          if (!mounted) return;
-          setMessages(messageResponse.data.messages);
+          await refreshMessages(currentThread.id);
         }
       } catch (error) {
         if (!isOwnerView) {
@@ -54,7 +57,13 @@ export default function ChatPanel({ listingId, user, isOwnerView = false }) {
   }, [listingId, user, isOwnerView]);
 
   useEffect(() => {
-    if (!socket || !thread) return undefined;
+    if (!thread) return undefined;
+
+    const poll = setInterval(() => {
+      refreshMessages(thread.id).catch(() => {});
+    }, 4000);
+
+    if (!socket) return () => clearInterval(poll);
 
     socket.emit("thread:join", thread.id);
     const handleMessage = (message) => {
@@ -64,7 +73,10 @@ export default function ChatPanel({ listingId, user, isOwnerView = false }) {
     };
 
     socket.on("message:new", handleMessage);
-    return () => socket.off("message:new", handleMessage);
+    return () => {
+      clearInterval(poll);
+      socket.off("message:new", handleMessage);
+    };
   }, [socket, thread]);
 
   if (!user) {
@@ -83,10 +95,14 @@ export default function ChatPanel({ listingId, user, isOwnerView = false }) {
     return <p className="muted">No chat started yet for this listing.</p>;
   }
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-    if (!text.trim() || !socket) return;
-    socket.emit("message:send", { threadId: thread.id, text });
+    if (!text.trim()) return;
+    await chatApi.sendMessage(thread.id, text.trim());
+    if (socket) {
+      socket.emit("message:send", { threadId: thread.id, text: text.trim() });
+    }
+    await refreshMessages(thread.id);
     setText("");
   };
 

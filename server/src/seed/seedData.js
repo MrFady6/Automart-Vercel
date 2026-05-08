@@ -66,6 +66,105 @@ const listingCatalog = [
   { brand: "Haval", model: "Jolion", variant: "1.5T", engine: "1497 cc Turbo", bodyType: "SUV", priceMin: 8500000, priceMax: 9900000, sourceName: "Haval Pakistan", sourceUrl: "https://www.haval.pk/" },
 ];
 
+const modelMedia = {
+  Corolla: {
+    images: [
+      "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1619767886558-efdc7b9e9d3b?auto=format&fit=crop&w=1400&q=80",
+    ],
+    videoUrl: "https://www.youtube.com/watch?v=bq2cJxgGbz4",
+  },
+  Yaris: {
+    images: [
+      "https://images.unsplash.com/photo-1609521263047-f8f205293f24?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1613214149922-f1809c99b414?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=1400&q=80",
+    ],
+    videoUrl: "https://www.youtube.com/watch?v=sx5lQJjv7mQ",
+  },
+  Civic: {
+    images: [
+      "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1612825173281-9a193378527e?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1626668893632-6f3a4466d22f?auto=format&fit=crop&w=1400&q=80",
+    ],
+    videoUrl: "https://www.youtube.com/watch?v=zYj-2cGmQOQ",
+  },
+  City: {
+    images: [
+      "https://images.unsplash.com/photo-1556800572-1b8aeef2c54f?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1400&q=80",
+    ],
+    videoUrl: "https://www.youtube.com/watch?v=MdMtzX9iSQc",
+  },
+  Alto: {
+    images: [
+      "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1543796076-cd5a6d1c7d8f?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1400&q=80",
+    ],
+    videoUrl: "https://www.youtube.com/watch?v=0VZqG5ZqYkQ",
+  },
+  Cultus: {
+    images: [
+      "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1532581140115-3e355d1ed1de?auto=format&fit=crop&w=1400&q=80",
+    ],
+    videoUrl: "https://www.youtube.com/watch?v=6t9E3f0xJ3k",
+  },
+  Swift: {
+    images: [
+      "https://images.unsplash.com/photo-1617531653520-4893f7a5a5b4?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1617469767053-d3b523a0b982?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1583267746897-2cf415887172?auto=format&fit=crop&w=1400&q=80",
+    ],
+    videoUrl: "https://www.youtube.com/watch?v=6px5d9S5l3M",
+  },
+  Sportage: {
+    images: [
+      "https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1609520505218-7423919f7f0a?auto=format&fit=crop&w=1400&q=80",
+    ],
+    videoUrl: "https://www.youtube.com/watch?v=h9KfIlv0qgE",
+  },
+  Tucson: {
+    images: [
+      "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1400&q=80",
+    ],
+    videoUrl: "https://www.youtube.com/watch?v=f3TAr7cQZpY",
+  },
+  Alsvin: {
+    images: [
+      "https://images.unsplash.com/photo-1571607388263-1044f9ea01dd?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1584345604476-8ec5f452d1f2?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1400&q=80",
+    ],
+    videoUrl: "https://www.youtube.com/watch?v=JpFJqj8QJ9g",
+  },
+  HS: {
+    images: [
+      "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1551830820-330a71b99659?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1597007030739-6d2e78dd6f05?auto=format&fit=crop&w=1400&q=80",
+    ],
+    videoUrl: "https://www.youtube.com/watch?v=Ub4rM8b8fX8",
+  },
+  Jolion: {
+    images: [
+      "https://images.unsplash.com/photo-1549925862-9909d8d5f2d0?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1611016186353-9af58c69a533?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1400&q=80",
+    ],
+    videoUrl: "https://www.youtube.com/watch?v=OWrAqQfWJLE",
+  },
+};
+
 const colors = ["White", "Black", "Silver", "Grey", "Blue", "Red"];
 const featuresPool = [
   "Airbags",
@@ -97,7 +196,7 @@ function generateSampleListings(total = 500) {
     const price = hash(i + 11, item.priceMin, item.priceMax);
     const mileage = hash(i + 29, 3000, 95000);
     const color = colors[i % colors.length];
-    const imageSet = imageSets[i % imageSets.length];
+    const media = modelMedia[item.model] || modelMedia.Corolla;
     const featureStart = i % (featuresPool.length - 5);
     const features = featuresPool.slice(featureStart, featureStart + 5);
     const suffix = String(i + 1).padStart(4, "0");
@@ -118,8 +217,8 @@ function generateSampleListings(total = 500) {
       color,
       bodyType: item.bodyType,
       features,
-      images: imageSet,
-      videoUrl: "",
+      images: media.images,
+      videoUrl: media.videoUrl,
       engineNo: `ENG-${item.brand.slice(0, 3).toUpperCase()}-${suffix}`,
       chassisNo: `CHS-${item.brand.slice(0, 3).toUpperCase()}-${suffix}`,
       verified: i % 3 !== 0,

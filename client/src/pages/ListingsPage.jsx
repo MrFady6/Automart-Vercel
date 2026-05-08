@@ -120,6 +120,18 @@ export default function ListingsPage() {
             <div className="card__body">
               <p className="section-title">Browse Used Cars</p>
               <p className="section-subtitle">{listings.length} cars matched your current search.</p>
+              <div className="row">
+                <button
+                  className="btn btn--ghost"
+                  type="button"
+                  onClick={() => {
+                    setFilters(defaults);
+                    setSearchParams(new URLSearchParams());
+                  }}
+                >
+                  Show all listings
+                </button>
+              </div>
             </div>
           </div>
 

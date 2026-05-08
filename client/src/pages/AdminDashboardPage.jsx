@@ -166,20 +166,49 @@ export default function AdminDashboardPage() {
                 <Stat label="Chats" value={overview.chats} />
                 <Stat label="Suspicious" value={overview.suspiciousListings} />
               </div>
-              <div className="card">
-                <div className="card__body">
-                  <p className="section-title">Overview Chart</p>
-                  <div className="divider" />
-                  <div className="admin-chart">
-                    {overviewChart.map((item) => (
-                      <div className="admin-chart__item" key={item.label}>
-                        <div className="admin-chart__bar-wrap">
-                          <div className="admin-chart__bar" style={{ height: `${item.height}px`, background: item.color }} />
+              <div className="admin-overview-grid">
+                <div className="card">
+                  <div className="card__body mini-chart">
+                    <p className="section-title">Bar Chart</p>
+                    <div className="divider" />
+                    <div className="admin-chart">
+                      {overviewChart.map((item) => (
+                        <div className="admin-chart__item" key={item.label}>
+                          <div className="admin-chart__bar-wrap">
+                            <div className="admin-chart__bar" style={{ height: `${item.height}px`, background: item.color }} />
+                          </div>
+                          <strong className="admin-chart__value">{item.value}</strong>
+                          <span className="admin-chart__label">{item.label}</span>
                         </div>
-                        <strong className="admin-chart__value">{item.value}</strong>
-                        <span className="admin-chart__label">{item.label}</span>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <div className="card">
+                  <div className="card__body mini-chart mini-chart--line">
+                    <p className="section-title">Line Chart</p>
+                    <div className="divider" />
+                    <svg viewBox="0 0 320 120" preserveAspectRatio="none">
+                      <polyline fill="none" stroke="#0ea5e9" strokeWidth="3" points="10,95 95,58 170,42 250,86 310,34" />
+                    </svg>
+                  </div>
+                </div>
+                <div className="card">
+                  <div className="card__body mini-chart mini-chart--area">
+                    <p className="section-title">Area Chart</p>
+                    <div className="divider" />
+                    <svg viewBox="0 0 320 120" preserveAspectRatio="none">
+                      <polygon fill="rgba(34,197,94,0.25)" points="0,110 30,95 90,65 150,72 210,45 270,58 320,35 320,120 0,120" />
+                      <polyline fill="none" stroke="#22c55e" strokeWidth="3" points="0,110 30,95 90,65 150,72 210,45 270,58 320,35" />
+                    </svg>
+                  </div>
+                </div>
+                <div className="card">
+                  <div className="card__body mini-chart mini-chart--donut">
+                    <p className="section-title">Donut Chart</p>
+                    <div className="divider" />
+                    <div className="ring" />
+                    <span className="admin-chart__label">Verified vs flagged share</span>
                   </div>
                 </div>
               </div>

@@ -15,6 +15,12 @@ export default function ChatPage() {
   const [onlineUserIds, setOnlineUserIds] = useState([]);
   const [typingUserId, setTypingUserId] = useState("");
 
+  const refreshMessages = async (threadId) => {
+    if (!threadId) return;
+    const { data } = await chatApi.messages(threadId);
+    setMessages(data.messages);
+  };
+
   const loadThreads = async () => {
     const { data } = await chatApi.threads();
     setThreads(data.threads);
@@ -32,12 +38,19 @@ export default function ChatPage() {
 
   useEffect(() => {
     if (!selectedThread) return;
-    chatApi.messages(selectedThread.id).then(({ data }) => setMessages(data.messages));
+    refreshMessages(selectedThread.id);
     chatApi.markSeen(selectedThread.id).catch(() => {});
   }, [selectedThread]);
 
   useEffect(() => {
-    if (!socket || !selectedThread) return undefined;
+    if (!selectedThread) return undefined;
+
+    const poll = setInterval(() => {
+      refreshMessages(selectedThread.id).catch(() => {});
+      loadThreads().catch(() => {});
+    }, 4000);
+
+    if (!socket) return () => clearInterval(poll);
 
     socket.emit("thread:join", selectedThread.id);
     const handleMessage = (message) => {
@@ -66,6 +79,7 @@ export default function ChatPage() {
     socket.on("thread:seen", handleSeen);
     socket.emit("thread:seen", { threadId: selectedThread.id });
     return () => {
+      clearInterval(poll);
       socket.off("message:new", handleMessage);
       socket.off("presence:update", handlePresence);
       socket.off("thread:typing", handleTyping);
@@ -80,11 +94,15 @@ export default function ChatPage() {
     setSelectedThread(data.thread);
   };
 
-  const sendMessage = (event) => {
+  const sendMessage = async (event) => {
     event.preventDefault();
-    if (!socket || !selectedThread || !text.trim()) return;
-    socket.emit("message:send", { threadId: selectedThread.id, text });
-    socket.emit("thread:typing", { threadId: selectedThread.id, isTyping: false });
+    if (!selectedThread || !text.trim()) return;
+    await chatApi.sendMessage(selectedThread.id, text.trim());
+    if (socket) {
+      socket.emit("message:send", { threadId: selectedThread.id, text: text.trim() });
+      socket.emit("thread:typing", { threadId: selectedThread.id, isTyping: false });
+    }
+    await refreshMessages(selectedThread.id);
     setText("");
   };
 

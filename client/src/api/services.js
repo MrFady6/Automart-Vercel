@@ -11,6 +11,7 @@ export const authApi = {
 
 export const metaApi = {
   options: () => api.get("/meta"),
+  stats: () => api.get("/meta/stats"),
 };
 
 export const listingApi = {
@@ -37,6 +38,7 @@ export const chatApi = {
   createDirectThread: (recipientId) => api.post("/chat/threads/direct", { recipientId }),
   messages: (threadId) => api.get(`/chat/threads/${threadId}/messages`),
   markSeen: (threadId) => api.post(`/chat/threads/${threadId}/seen`),
+  sendMessage: (threadId, text) => api.post(`/chat/threads/${threadId}/messages`, { text }),
 };
 
 export const adminApi = {
