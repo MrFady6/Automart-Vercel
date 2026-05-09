@@ -58,22 +58,6 @@ function serializeThread(thread, currentUserId) {
   };
 }
 
-function serializeMessage(message, currentUserId) {
-  return {
-    id: message._id,
-    thread: message.thread,
-    text: message.text,
-    createdAt: message.createdAt,
-    sender: {
-      id: message.sender._id,
-      name: message.sender.name,
-      email: message.sender.email,
-      role: message.sender.role,
-    },
-    seen: Array.isArray(message.seenBy) && message.seenBy.some((id) => String(id) === String(currentUserId)),
-  };
-}
-
 router.get("/users", protect, async (req, res) => {
   const roleFilter = req.query.role ? { role: req.query.role } : { role: { $ne: "admin" } };
   const users = await User.find({
@@ -225,16 +209,23 @@ router.get("/threads/:threadId/messages", protect, async (req, res) => {
     .sort({ createdAt: 1 });
 
   res.json({
-    messages: messages.map((message) => serializeMessage(message, req.user._id)),
+    messages: messages.map((message) => ({
+      id: message._id,
+      thread: message.thread,
+      text: message.text,
+      createdAt: message.createdAt,
+      sender: {
+        id: message.sender._id,
+        name: message.sender.name,
+        email: message.sender.email,
+        role: message.sender.role,
+      },
+      seen: Array.isArray(message.seenBy) && message.seenBy.some((id) => String(id) === String(req.user._id)),
+    })),
   });
 });
 
 router.post("/threads/:threadId/messages", protect, async (req, res) => {
-  const text = String(req.body?.text || "").trim();
-  if (!text) {
-    return res.status(400).json({ message: "Message text is required." });
-  }
-
   const thread = await ChatThread.findById(req.params.threadId);
   if (!thread) {
     return res.status(404).json({ message: "Chat thread not found." });
@@ -246,18 +237,36 @@ router.post("/threads/:threadId/messages", protect, async (req, res) => {
     return res.status(403).json({ message: "Not authorized for this thread." });
   }
 
+  const text = String(req.body?.text || "").trim();
+  if (!text) {
+    return res.status(400).json({ message: "Message text is required." });
+  }
+
   const message = await Message.create({
     thread: thread._id,
     sender: req.user._id,
     text,
     seenBy: [req.user._id],
   });
-
   thread.lastMessageAt = message.createdAt;
   await thread.save();
-
   const populated = await message.populate("sender", "name email role");
-  return res.status(201).json({ message: serializeMessage(populated, req.user._id) });
+
+  res.status(201).json({
+    message: {
+      id: populated._id,
+      thread: populated.thread,
+      text: populated.text,
+      createdAt: populated.createdAt,
+      seen: false,
+      sender: {
+        id: populated.sender._id,
+        name: populated.sender.name,
+        email: populated.sender.email,
+        role: populated.sender.role,
+      },
+    },
+  });
 });
 
 router.post("/threads/:threadId/seen", protect, async (req, res) => {

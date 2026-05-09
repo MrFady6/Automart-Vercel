@@ -10,7 +10,7 @@ import SellerDashboardPage from "./pages/SellerDashboardPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import ChatPage from "./pages/ChatPage";
 import BuyerProfilePage from "./pages/BuyerProfilePage";
-import CostEstimatorPage from "./pages/CostEstimatorPage";
+import VehicleEstimatePage from "./pages/VehicleEstimatePage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
@@ -23,7 +23,6 @@ export default function App() {
         <Route path="/register" element={<AuthPage mode="register" />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/listings" element={<ListingsPage />} />
-        <Route path="/cost-estimator" element={<CostEstimatorPage />} />
         <Route path="/cars/:id" element={<CarDetailPage />} />
         <Route
           path="/chat"
@@ -38,6 +37,14 @@ export default function App() {
           element={
             <ProtectedRoute roles={["buyer"]}>
               <BuyerProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/estimate"
+          element={
+            <ProtectedRoute roles={["buyer"]}>
+              <VehicleEstimatePage />
             </ProtectedRoute>
           }
         />

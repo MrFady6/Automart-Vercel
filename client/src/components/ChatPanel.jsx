@@ -9,11 +9,8 @@ export default function ChatPanel({ listingId, user, isOwnerView = false }) {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(true);
-
-  const refreshMessages = async (threadId) => {
-    const messageResponse = await chatApi.messages(threadId);
-    setMessages(messageResponse.data.messages);
-  };
+  const [onlineUserIds, setOnlineUserIds] = useState([]);
+  const [typingUserId, setTypingUserId] = useState("");
 
   useEffect(() => {
     if (!user || user.role === "admin") {
@@ -39,7 +36,9 @@ export default function ChatPanel({ listingId, user, isOwnerView = false }) {
 
         setThread(currentThread);
         if (currentThread) {
-          await refreshMessages(currentThread.id);
+          const messageResponse = await chatApi.messages(currentThread.id);
+          if (!mounted) return;
+          setMessages(messageResponse.data.messages);
         }
       } catch (error) {
         if (!isOwnerView) {
@@ -57,27 +56,41 @@ export default function ChatPanel({ listingId, user, isOwnerView = false }) {
   }, [listingId, user, isOwnerView]);
 
   useEffect(() => {
-    if (!thread) return undefined;
-
-    const poll = setInterval(() => {
-      refreshMessages(thread.id).catch(() => {});
-    }, 4000);
-
-    if (!socket) return () => clearInterval(poll);
+    if (!socket || !thread || !user?.id) return undefined;
 
     socket.emit("thread:join", thread.id);
+    socket.emit("presence:get");
     const handleMessage = (message) => {
-      if (message.thread === thread.id) {
-        refreshMessages(thread.id).catch(() => {});
+      if (message.thread !== thread.id) return;
+      setMessages((current) => [...current, message]);
+      if (message.sender?.id !== user.id) {
+        socket.emit("thread:seen", { threadId: thread.id });
       }
+    };
+    const handlePresence = (payload) => setOnlineUserIds(payload.userIds || []);
+    const handleTyping = ({ threadId, userId, isTyping }) => {
+      if (threadId !== thread.id || userId === user.id) return;
+      setTypingUserId(isTyping ? userId : "");
+    };
+    const handleSeen = ({ threadId }) => {
+      if (threadId !== thread.id) return;
+      setMessages((current) =>
+        current.map((item) => (item.sender?.id === user.id ? { ...item, seen: true } : item))
+      );
     };
 
     socket.on("message:new", handleMessage);
+    socket.on("presence:update", handlePresence);
+    socket.on("thread:typing", handleTyping);
+    socket.on("thread:seen", handleSeen);
+    socket.emit("thread:seen", { threadId: thread.id });
     return () => {
-      clearInterval(poll);
       socket.off("message:new", handleMessage);
+      socket.off("presence:update", handlePresence);
+      socket.off("thread:typing", handleTyping);
+      socket.off("thread:seen", handleSeen);
     };
-  }, [socket, thread]);
+  }, [socket, thread, user?.id]);
 
   if (!user) {
     return <p className="muted">Login as buyer or seller to start real-time chat.</p>;
@@ -95,16 +108,32 @@ export default function ChatPanel({ listingId, user, isOwnerView = false }) {
     return <p className="muted">No chat started yet for this listing.</p>;
   }
 
-  const submit = async (event) => {
+  const submit = (event) => {
     event.preventDefault();
-    if (!text.trim()) return;
-    await chatApi.sendMessage(thread.id, text.trim());
-    await refreshMessages(thread.id);
+    if (!text.trim() || !socket) return;
+    socket.emit("message:send", { threadId: thread.id, text });
+    socket.emit("thread:typing", { threadId: thread.id, isTyping: false });
     setText("");
   };
 
+  const updateText = (value) => {
+    setText(value);
+    if (!socket || !thread) return;
+    socket.emit("thread:typing", { threadId: thread.id, isTyping: Boolean(value.trim()) });
+  };
+
+  const otherUser = thread.otherUser || (user.id === thread.buyer?.id ? thread.seller : thread.buyer);
+  const isOtherOnline = otherUser?.id && onlineUserIds.includes(otherUser.id);
+
   return (
     <div className="chat">
+      {otherUser ? (
+        <div className="chat-status">
+          <span className={`presence-dot ${isOtherOnline ? "presence-dot--online" : ""}`} />
+          <span>{otherUser.name} is {isOtherOnline ? "active now" : "offline"}</span>
+        </div>
+      ) : null}
+
       <div className="chat__thread">
         {messages.length === 0 ? (
           <p className="muted small">Start the conversation and ask about inspection, docs, or availability.</p>
@@ -115,19 +144,21 @@ export default function ChatPanel({ listingId, user, isOwnerView = false }) {
               <div key={message.id} className={`bubble ${mine ? "bubble--me" : ""}`}>
                 <div>{message.text}</div>
                 <div className="bubble__meta">
-                  {mine ? "You" : message.sender?.name} • {new Date(message.createdAt).toLocaleString()}
+                  {mine ? "You" : message.sender?.name} | {new Date(message.createdAt).toLocaleString()}
+                  {mine ? ` | ${message.seen ? "Seen" : "Sent"}` : ""}
                 </div>
               </div>
             );
           })
         )}
+        {typingUserId ? <p className="small muted">Typing...</p> : null}
       </div>
 
       <form className="chat__composer" onSubmit={submit}>
         <input
           className="input"
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => updateText(event.target.value)}
           placeholder="Write a message..."
         />
         <button className="btn btn--primary" type="submit">

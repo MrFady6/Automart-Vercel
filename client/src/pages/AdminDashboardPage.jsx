@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
-import { adminApi, metaApi } from "../api/services";
+import { adminApi } from "../api/services";
 
 const initialUserForm = {
   name: "",
@@ -19,7 +19,6 @@ export default function AdminDashboardPage() {
   const [users, setUsers] = useState([]);
   const [listings, setListings] = useState([]);
   const [chatThreads, setChatThreads] = useState([]);
-  const [platformStats, setPlatformStats] = useState(null);
   const [selectedThreadId, setSelectedThreadId] = useState("");
   const [threadMessages, setThreadMessages] = useState([]);
   const [threadReview, setThreadReview] = useState({ reviewStatus: "open", adminNote: "" });
@@ -35,13 +34,11 @@ export default function AdminDashboardPage() {
       adminApi.listings(),
       adminApi.chatThreads(),
     ]);
-    const statsResponse = await metaApi.stats();
     setOverview(overviewResponse.data.overview);
     setDatabase(databaseResponse.data.database);
     setUsers(usersResponse.data.users);
     setListings(listingsResponse.data.listings);
     setChatThreads(chatResponse.data.threads);
-    setPlatformStats(statsResponse.data);
     if (!selectedThreadId && chatResponse.data.threads[0]) {
       setSelectedThreadId(chatResponse.data.threads[0].id);
     }
@@ -124,20 +121,6 @@ export default function AdminDashboardPage() {
     () => chatThreads.find((thread) => thread.id === selectedThreadId) || null,
     [chatThreads, selectedThreadId]
   );
-  const overviewChart = useMemo(() => {
-    if (!overview) return [];
-    const points = [
-      { label: "Users", value: Number(overview.users || 0), color: "#0ea5e9" },
-      { label: "Listings", value: Number(overview.listings || 0), color: "#22c55e" },
-      { label: "Chats", value: Number(overview.chats || 0), color: "#a855f7" },
-      { label: "Suspicious", value: Number(overview.suspiciousListings || 0), color: "#f97316" },
-    ];
-    const maxValue = Math.max(...points.map((item) => item.value), 1);
-    return points.map((item) => ({
-      ...item,
-      height: Math.max(8, Math.round((item.value / maxValue) * 150)),
-    }));
-  }, [overview]);
 
   return (
     <section className="section">
@@ -169,59 +152,11 @@ export default function AdminDashboardPage() {
                 <Stat label="Chats" value={overview.chats} />
                 <Stat label="Suspicious" value={overview.suspiciousListings} />
               </div>
-              {platformStats ? (
-                <div className="stats-grid">
-                  <Stat label="Visitors" value={platformStats.visitors} />
-                  <Stat label="Buyers" value={platformStats.buyers} />
-                  <Stat label="Sellers" value={platformStats.sellers} />
-                  <Stat label="Admins" value={platformStats.admins} />
-                </div>
-              ) : null}
-              <div className="admin-overview-grid">
-                <div className="card">
-                  <div className="card__body mini-chart">
-                    <p className="section-title">Bar Chart</p>
-                    <div className="divider" />
-                    <div className="admin-chart">
-                      {overviewChart.map((item) => (
-                        <div className="admin-chart__item" key={item.label}>
-                          <div className="admin-chart__bar-wrap">
-                            <div className="admin-chart__bar" style={{ height: `${item.height}px`, background: item.color }} />
-                          </div>
-                          <strong className="admin-chart__value">{item.value}</strong>
-                          <span className="admin-chart__label">{item.label}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <div className="card">
-                  <div className="card__body mini-chart mini-chart--line">
-                    <p className="section-title">Line Chart</p>
-                    <div className="divider" />
-                    <svg viewBox="0 0 320 120" preserveAspectRatio="none">
-                      <polyline fill="none" stroke="#0ea5e9" strokeWidth="3" points="10,95 95,58 170,42 250,86 310,34" />
-                    </svg>
-                  </div>
-                </div>
-                <div className="card">
-                  <div className="card__body mini-chart mini-chart--area">
-                    <p className="section-title">Area Chart</p>
-                    <div className="divider" />
-                    <svg viewBox="0 0 320 120" preserveAspectRatio="none">
-                      <polygon fill="rgba(34,197,94,0.25)" points="0,110 30,95 90,65 150,72 210,45 270,58 320,35 320,120 0,120" />
-                      <polyline fill="none" stroke="#22c55e" strokeWidth="3" points="0,110 30,95 90,65 150,72 210,45 270,58 320,35" />
-                    </svg>
-                  </div>
-                </div>
-                <div className="card">
-                  <div className="card__body mini-chart mini-chart--donut">
-                    <p className="section-title">Donut Chart</p>
-                    <div className="divider" />
-                    <div className="ring" />
-                    <span className="admin-chart__label">Verified vs flagged share</span>
-                  </div>
-                </div>
+              <div className="analytics-grid">
+                <DonutChart title="User Roles" data={overview.roleStats || []} />
+                <VerticalBars title="Top Cities" data={overview.cityStats || []} />
+                <HorizontalBars title="Brands" data={overview.brandStats || []} />
+                <TrendChart title="Listing Trend" data={overview.monthlyListings || []} />
               </div>
             </>
           ) : null}
@@ -463,6 +398,95 @@ function Stat({ label, value }) {
         <p className="card__sub">{label}</p>
         <p className="metric">{value}</p>
       </div>
+    </div>
+  );
+}
+
+function maxValue(data) {
+  return Math.max(1, ...data.map((item) => Number(item.value || 0)));
+}
+
+function DonutChart({ title, data }) {
+  const total = data.reduce((sum, item) => sum + Number(item.value || 0), 0) || 1;
+  const primary = data[0]?.value || 0;
+  const angle = Math.round((primary / total) * 360);
+  return (
+    <div className="card">
+      <div className="card__body chart-card">
+        <p className="section-title">{title}</p>
+        <div className="donut-chart" style={{ "--angle": `${angle}deg` }}>
+          <span>{total}</span>
+        </div>
+        <ChartLegend data={data} />
+      </div>
+    </div>
+  );
+}
+
+function VerticalBars({ title, data }) {
+  const max = maxValue(data);
+  return (
+    <div className="card">
+      <div className="card__body chart-card">
+        <p className="section-title">{title}</p>
+        <div className="bar-chart">
+          {data.slice(0, 6).map((item) => (
+            <div className="bar-chart__item" key={item.label}>
+              <span style={{ height: `${Math.max(12, (item.value / max) * 100)}%` }} />
+              <small>{item.label}</small>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HorizontalBars({ title, data }) {
+  const max = maxValue(data);
+  return (
+    <div className="card">
+      <div className="card__body chart-card">
+        <p className="section-title">{title}</p>
+        <div className="hbar-chart">
+          {data.slice(0, 6).map((item) => (
+            <div className="hbar-chart__row" key={item.label}>
+              <span>{item.label}</span>
+              <div><i style={{ width: `${Math.max(8, (item.value / max) * 100)}%` }} /></div>
+              <strong>{item.value}</strong>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TrendChart({ title, data }) {
+  const max = maxValue(data);
+  return (
+    <div className="card">
+      <div className="card__body chart-card">
+        <p className="section-title">{title}</p>
+        <div className="trend-chart">
+          {data.length ? data.map((item) => (
+            <div className="trend-chart__point" key={item.label} style={{ "--level": `${Math.max(8, (item.value / max) * 100)}%` }}>
+              <span />
+              <small>{item.label}</small>
+            </div>
+          )) : <p className="muted small">No listing trend yet.</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ChartLegend({ data }) {
+  return (
+    <div className="chart-legend">
+      {data.map((item) => (
+        <span key={item.label}>{item.label}: {item.value}</span>
+      ))}
     </div>
   );
 }

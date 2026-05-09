@@ -1,7 +1,5 @@
 const multer = require("multer");
 
-// Use memory storage in all environments.
-// This avoids filesystem write errors on serverless runtimes (e.g. Vercel /var/task is read-only).
 const storage = multer.memoryStorage();
 
 const upload = multer({

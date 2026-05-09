@@ -1,7 +1,9 @@
 import axios from "axios";
 
+const fallbackApiUrl = import.meta.env.PROD ? "/api" : "http://localhost:5001/api";
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "/api",
+  baseURL: import.meta.env.VITE_API_URL || fallbackApiUrl,
 });
 
 api.interceptors.request.use((config) => {

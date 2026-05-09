@@ -15,12 +15,6 @@ export default function ChatPage() {
   const [onlineUserIds, setOnlineUserIds] = useState([]);
   const [typingUserId, setTypingUserId] = useState("");
 
-  const refreshMessages = async (threadId) => {
-    if (!threadId) return;
-    const { data } = await chatApi.messages(threadId);
-    setMessages(data.messages);
-  };
-
   const loadThreads = async () => {
     const { data } = await chatApi.threads();
     setThreads(data.threads);
@@ -38,24 +32,18 @@ export default function ChatPage() {
 
   useEffect(() => {
     if (!selectedThread) return;
-    refreshMessages(selectedThread.id);
+    chatApi.messages(selectedThread.id).then(({ data }) => setMessages(data.messages));
     chatApi.markSeen(selectedThread.id).catch(() => {});
   }, [selectedThread]);
 
   useEffect(() => {
-    if (!selectedThread) return undefined;
-
-    const poll = setInterval(() => {
-      refreshMessages(selectedThread.id).catch(() => {});
-      loadThreads().catch(() => {});
-    }, 4000);
-
-    if (!socket) return () => clearInterval(poll);
+    if (!socket || !selectedThread) return undefined;
 
     socket.emit("thread:join", selectedThread.id);
+    socket.emit("presence:get");
     const handleMessage = (message) => {
       if (message.thread === selectedThread.id) {
-        refreshMessages(selectedThread.id).catch(() => {});
+        setMessages((current) => [...current, message]);
         if (message.sender?.id !== user?.id) {
           socket.emit("thread:seen", { threadId: selectedThread.id });
         }
@@ -79,7 +67,6 @@ export default function ChatPage() {
     socket.on("thread:seen", handleSeen);
     socket.emit("thread:seen", { threadId: selectedThread.id });
     return () => {
-      clearInterval(poll);
       socket.off("message:new", handleMessage);
       socket.off("presence:update", handlePresence);
       socket.off("thread:typing", handleTyping);
@@ -94,13 +81,27 @@ export default function ChatPage() {
     setSelectedThread(data.thread);
   };
 
-  const sendMessage = async (event) => {
+  const sendMessage = (event) => {
+    event.preventDefault();
+    if (!socket || !selectedThread || !text.trim()) return;
+    socket.emit("message:send", { threadId: selectedThread.id, text });
+    socket.emit("thread:typing", { threadId: selectedThread.id, isTyping: false });
+    setText("");
+  };
+
+  const sendMessageFallback = async (event) => {
     event.preventDefault();
     if (!selectedThread || !text.trim()) return;
-    await chatApi.sendMessage(selectedThread.id, text.trim());
-    if (socket) socket.emit("thread:typing", { threadId: selectedThread.id, isTyping: false });
-    await refreshMessages(selectedThread.id);
+    const messageText = text;
     setText("");
+    if (socket?.connected) {
+      socket.emit("message:send", { threadId: selectedThread.id, text: messageText });
+      socket.emit("thread:typing", { threadId: selectedThread.id, isTyping: false });
+      return;
+    }
+    const { data } = await chatApi.sendMessage(selectedThread.id, messageText);
+    setMessages((current) => [...current, data.message]);
+    loadThreads();
   };
 
   const onTyping = (value) => {
@@ -194,7 +195,7 @@ export default function ChatPage() {
               {typingUserId && typingUserId !== user?.id ? <p className="small muted">Typing...</p> : null}
             </div>
 
-            <form className="chat__composer" onSubmit={sendMessage}>
+            <form className="chat__composer" onSubmit={sendMessageFallback}>
               <input className="input" value={text} onChange={(event) => onTyping(event.target.value)} placeholder="Write a message..." />
               <button className="btn btn--primary" type="submit">
                 Send

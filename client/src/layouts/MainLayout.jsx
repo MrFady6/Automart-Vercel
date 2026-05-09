@@ -26,8 +26,8 @@ export default function MainLayout({ children }) {
           <nav className="navlinks navlinks--pro">
             <NavLink to="/">Home</NavLink>
             <NavLink to="/listings">Used Cars</NavLink>
-            <NavLink to="/cost-estimator">Cost Estimator</NavLink>
             {user?.role === "buyer" ? <NavLink to="/profile">Profile</NavLink> : null}
+            {user?.role === "buyer" ? <NavLink to="/estimate">AI Estimate</NavLink> : null}
             {user?.role === "seller" ? <NavLink to="/seller">Seller Dashboard</NavLink> : null}
             {user?.role === "admin" ? <NavLink to="/admin">Admin Dashboard</NavLink> : null}
             {user && user.role !== "admin" ? <NavLink to="/chat">Chat</NavLink> : null}
@@ -71,7 +71,6 @@ export default function MainLayout({ children }) {
             <div className="footer-links">
               <Link to="/">Home</Link>
               <Link to="/listings">Browse Cars</Link>
-              <Link to="/cost-estimator">Cost Estimator</Link>
               {user && user.role !== "admin" ? <Link to="/chat">Chat</Link> : null}
             </div>
           </div>

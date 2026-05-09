@@ -36,6 +36,10 @@ function registerSocket(io) {
     onlineUsers.set(userId, (onlineUsers.get(userId) || 0) + 1);
     emitPresence();
 
+    socket.on("presence:get", () => {
+      socket.emit("presence:update", { userIds: Array.from(onlineUsers.keys()) });
+    });
+
     socket.on("thread:join", async (threadId) => {
       const thread = await ChatThread.findById(threadId);
       if (!thread) {

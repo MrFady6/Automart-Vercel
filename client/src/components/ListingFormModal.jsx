@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { listingApi, uploadApi } from "../api/services";
 
+const assetBaseUrl = import.meta.env.VITE_SOCKET_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:5001");
+
 const initialState = {
   brand: "Toyota",
   model: "",
@@ -87,11 +89,6 @@ export default function ListingFormModal({
   if (!open) return null;
 
   const setField = (key, value) => setForm((current) => ({ ...current, [key]: value }));
-  const normalizeUploadUrl = (url) => {
-    if (!url) return "";
-    if (/^https?:\/\//i.test(url) || /^data:/i.test(url)) return url;
-    return `${import.meta.env.VITE_SOCKET_URL || window.location.origin}${url}`;
-  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -106,7 +103,9 @@ export default function ListingFormModal({
         const data = new FormData();
         files.forEach((file) => data.append("images", file));
         const response = await uploadApi.uploadImages(data);
-        uploadedUrls = response.data.urls.map((url) => normalizeUploadUrl(url));
+        uploadedUrls = response.data.urls.map(
+          (url) => (url.startsWith("data:") || url.startsWith("http") ? url : `${assetBaseUrl}${url}`)
+        );
       }
 
       const uploadSingleDoc = async (file) => {
@@ -115,7 +114,7 @@ export default function ListingFormModal({
         data.append("images", file);
         const response = await uploadApi.uploadImages(data);
         const url = response.data.urls?.[0];
-        return url ? normalizeUploadUrl(url) : "";
+        return url ? (url.startsWith("data:") || url.startsWith("http") ? url : `${assetBaseUrl}${url}`) : "";
       };
 
       cnicDocUrl = (await uploadSingleDoc(cnicFile)) || cnicDocUrl;

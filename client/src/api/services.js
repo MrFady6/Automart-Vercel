@@ -12,7 +12,14 @@ export const authApi = {
 export const metaApi = {
   options: () => api.get("/meta"),
   stats: () => api.get("/meta/stats"),
-  visit: () => api.post("/meta/visit"),
+};
+
+export const locationApi = {
+  nearestCity: (payload) => api.post("/location/nearest-city", payload),
+};
+
+export const aiApi = {
+  estimatePrice: (payload) => api.post("/ai/estimate-price", payload),
 };
 
 export const listingApi = {

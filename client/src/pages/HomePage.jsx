@@ -1,31 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { listingApi, metaApi } from "../api/services";
+import { listingApi, locationApi, metaApi } from "../api/services";
 import ListingCard from "../components/ListingCard";
 import { useAuth } from "../context/AuthContext";
 
 const browseTabs = ["Category", "City", "Make", "Model", "Budget", "Body Type"];
-const googleMapsKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "";
-const iconMap = {
-  Category: "🧩",
-  City: "📍",
-  Model: "🔤",
-  Budget: "💰",
-  "Body Type": "🚗",
-};
-const makeLogos = {
-  Toyota: "https://cdn.simpleicons.org/toyota",
-  Honda: "https://cdn.simpleicons.org/honda",
-  Suzuki: "https://cdn.simpleicons.org/suzuki",
-  Hyundai: "https://cdn.simpleicons.org/hyundai",
-  Kia: "https://cdn.simpleicons.org/kia",
-  Nissan: "https://cdn.simpleicons.org/nissan",
-  Changan: "https://logo.clearbit.com/changan.com",
-  MG: "https://logo.clearbit.com/mgmotor.eu",
-  BMW: "https://cdn.simpleicons.org/bmw",
-  Mercedes: "https://cdn.simpleicons.org/mercedes",
-  Audi: "https://cdn.simpleicons.org/audi",
-};
 const cityCoords = {
   Lahore: { lat: 31.5204, lon: 74.3587 },
   Karachi: { lat: 24.8607, lon: 67.0011 },
@@ -56,7 +35,7 @@ export default function HomePage() {
   const [options, setOptions] = useState({ brands: [], cities: [], bodyTypes: [] });
   const [listings, setListings] = useState([]);
   const [localityListings, setLocalityListings] = useState([]);
-  const [form, setForm] = useState({ q: "", city: "" });
+  const [form, setForm] = useState({ q: "", city: "", brand: "" });
   const [activeBrowseTab, setActiveBrowseTab] = useState("Category");
   const [geoCity, setGeoCity] = useState("");
   const [geoStatus, setGeoStatus] = useState("");
@@ -66,11 +45,6 @@ export default function HomePage() {
     listingApi.list({ sort: "popular" }).then(({ data }) => {
       setListings(data.listings.slice(0, 12));
     });
-    if (!sessionStorage.getItem("automart_visit_counted")) {
-      metaApi.visit().finally(() => {
-        sessionStorage.setItem("automart_visit_counted", "1");
-      });
-    }
   }, []);
 
   const detectNearestCity = useCallback(() => {
@@ -81,50 +55,35 @@ export default function HomePage() {
 
     setGeoStatus("Detecting your location...");
     navigator.geolocation.getCurrentPosition(
-      async (position) => {
+      (position) => {
         const current = { lat: position.coords.latitude, lon: position.coords.longitude };
-        if (googleMapsKey) {
-          try {
-            const geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${current.lat},${current.lon}&key=${googleMapsKey}`;
-            const response = await fetch(geocodeUrl);
-            const payload = await response.json();
-            const cityComponent = payload?.results
-              ?.flatMap((result) => result.address_components || [])
-              .find((item) => item.types?.includes("locality") || item.types?.includes("administrative_area_level_2"));
-            if (cityComponent?.long_name) {
-              const matchedCity = options.cities.find((city) =>
-                cityComponent.long_name.toLowerCase().includes(city.toLowerCase())
-              );
-              if (matchedCity) {
-                setGeoCity(matchedCity);
-                setForm((currentForm) => ({ ...currentForm, city: currentForm.city || matchedCity }));
-                setGeoStatus(`Showing cars near ${matchedCity} (Google Maps).`);
-                return;
-              }
+        locationApi
+          .nearestCity(current)
+          .then(({ data }) => {
+            setGeoCity(data.city);
+            setForm((currentForm) => ({ ...currentForm, city: currentForm.city || data.city }));
+            setGeoStatus(`Showing cars near ${data.city}.`);
+          })
+          .catch(() => {
+            const nearest = Object.entries(cityCoords).sort(
+              (left, right) => distanceKm(current, left[1]) - distanceKm(current, right[1])
+            )[0];
+            if (nearest?.[0]) {
+              setGeoCity(nearest[0]);
+              setForm((currentForm) => ({ ...currentForm, city: currentForm.city || nearest[0] }));
+              setGeoStatus(`Showing cars near ${nearest[0]}.`);
             }
-          } catch (error) {
-            // Fallback to nearest city calculation.
-          }
-        }
-        const nearest = Object.entries(cityCoords).sort(
-          (left, right) => distanceKm(current, left[1]) - distanceKm(current, right[1])
-        )[0];
-        if (nearest?.[0]) {
-          setGeoCity(nearest[0]);
-          setForm((currentForm) => ({ ...currentForm, city: currentForm.city || nearest[0] }));
-          setGeoStatus(`Showing cars near ${nearest[0]}.`);
-        }
+          });
       },
       () => setGeoStatus("Location permission was not granted."),
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
     );
-  }, [options.cities]);
+  }, []);
 
   useEffect(() => {
-    if (!user) return;
     if (user?.city) return;
     detectNearestCity();
-  }, [detectNearestCity, user, user?.city]);
+  }, [detectNearestCity, user?.city]);
 
   useEffect(() => {
     const preferredCity = user?.city || form.city || geoCity || "";
@@ -142,6 +101,7 @@ export default function HomePage() {
     const params = new URLSearchParams();
     if (form.q) params.set("q", form.q);
     if (form.city) params.set("city", form.city);
+    if (form.brand) params.set("brand", form.brand);
     navigate(`/listings${params.toString() ? `?${params.toString()}` : ""}`);
   };
 
@@ -160,41 +120,41 @@ export default function HomePage() {
   const browseCards = useMemo(() => {
     const models = [...new Set(listings.map((item) => item.model).filter(Boolean))].slice(0, 12);
 
-    const mapCard = (label, query = {}, meta = {}) => ({ label, query, ...meta });
+    const mapCard = (label, query = {}, icon = "category") => ({ label, query, icon });
 
     switch (activeBrowseTab) {
       case "City":
-        return options.cities.slice(0, 12).map((city) => mapCard(city, { city }, { mode: "text" }));
+        return options.cities.slice(0, 12).map((city) => mapCard(city, { city }, "text"));
       case "Make":
-        return options.brands.slice(0, 12).map((brand) => mapCard(brand, { brand }, { logo: makeLogos[brand], mode: "logo" }));
+        return options.brands.slice(0, 12).map((brand) => mapCard(brand, { brand }, "brand"));
       case "Model":
-        return models.map((model) => mapCard(model, { q: model }, { mode: "text" }));
+        return models.map((model) => mapCard(model, { q: model }, "text"));
       case "Budget":
         return [
-          mapCard("Under 30 Lacs", { maxPrice: 3000000 }, { mode: "text" }),
-          mapCard("30 to 50 Lacs", { minPrice: 3000000, maxPrice: 5000000 }, { mode: "text" }),
-          mapCard("50 to 80 Lacs", { minPrice: 5000000, maxPrice: 8000000 }, { mode: "text" }),
-          mapCard("80 Lacs+", { minPrice: 8000000 }, { mode: "text" }),
-          mapCard("Budget Cars", { maxPrice: 2500000 }, { mode: "text" }),
-          mapCard("Family Budget", { maxPrice: 4500000, bodyType: "Sedan" }, { mode: "text" }),
+          mapCard("Under 30 Lacs", { maxPrice: 3000000 }, "text"),
+          mapCard("30 to 50 Lacs", { minPrice: 3000000, maxPrice: 5000000 }, "text"),
+          mapCard("50 to 80 Lacs", { minPrice: 5000000, maxPrice: 8000000 }, "text"),
+          mapCard("80 Lacs+", { minPrice: 8000000 }, "text"),
+          mapCard("Budget Cars", { maxPrice: 2500000 }, "text"),
+          mapCard("Family Budget", { maxPrice: 4500000, bodyType: "Sedan" }, "text"),
         ];
       case "Body Type":
-        return options.bodyTypes.slice(0, 12).map((bodyType) => mapCard(bodyType, { bodyType }, { icon: "🚘", mode: "icon" }));
+        return options.bodyTypes.slice(0, 12).map((bodyType) => mapCard(bodyType, { bodyType }, "body"));
       case "Category":
       default:
         return [
-          mapCard("5 Seater", { q: "5 Seater" }, { icon: "🧩", mode: "icon" }),
-          mapCard("Automatic Cars", { transmission: "Automatic" }, { icon: "🧩", mode: "icon" }),
-          mapCard("Family Cars", { bodyType: "SUV" }, { icon: "🧩", mode: "icon" }),
-          mapCard("Big Cars", { bodyType: "SUV" }, { icon: "🧩", mode: "icon" }),
-          mapCard("Small Cars", { bodyType: "Hatchback" }, { icon: "🧩", mode: "icon" }),
-          mapCard("5 Door", { q: "5 Door" }, { icon: "🧩", mode: "icon" }),
-          mapCard("Old Cars", { maxYear: 2018 }, { icon: "🧩", mode: "icon" }),
-          mapCard("4 Door", { q: "4 Door" }, { icon: "🧩", mode: "icon" }),
-          mapCard("Imported Cars", { q: "Imported" }, { icon: "🧩", mode: "icon" }),
-          mapCard("1000cc Cars", { q: "1000cc" }, { icon: "🧩", mode: "icon" }),
-          mapCard("1300cc Cars", { q: "1300cc" }, { icon: "🧩", mode: "icon" }),
-          mapCard("Japanese Cars", { q: "Japanese" }, { icon: "🧩", mode: "icon" }),
+          mapCard("5 Seater", { q: "5 Seater" }),
+          mapCard("Automatic Cars", { transmission: "Automatic" }),
+          mapCard("Family Cars", { bodyType: "SUV" }),
+          mapCard("Big Cars", { bodyType: "SUV" }),
+          mapCard("Small Cars", { bodyType: "Hatchback" }),
+          mapCard("5 Door", { q: "5 Door" }),
+          mapCard("Old Cars", { maxYear: 2018 }),
+          mapCard("4 Door", { q: "4 Door" }),
+          mapCard("Imported Cars", { q: "Imported" }),
+          mapCard("1000cc Cars", { q: "1000cc" }),
+          mapCard("1300cc Cars", { q: "1300cc" }),
+          mapCard("Japanese Cars", { q: "Japanese" }),
         ];
     }
   }, [activeBrowseTab, listings, options.bodyTypes, options.brands, options.cities]);
@@ -229,11 +189,24 @@ export default function HomePage() {
                 <option key={city}>{city}</option>
               ))}
             </select>
+            <select
+              className="hero-pakwheels__field"
+              value={form.brand}
+              onChange={(event) => setForm((current) => ({ ...current, brand: event.target.value }))}
+            >
+              <option value="">All Makes</option>
+              {options.brands.map((brand) => (
+                <option key={brand}>{brand}</option>
+              ))}
+            </select>
             <button className="hero-pakwheels__button" type="submit">
               Search
             </button>
           </form>
-          {user ? (geoStatus ? <p className="hero-location-note">{geoStatus}</p> : null) : null}
+          <button className="hero-location-btn" type="button" onClick={detectNearestCity}>
+            Use my live location
+          </button>
+          {geoStatus ? <p className="hero-location-note">{geoStatus}</p> : null}
         </div>
       </section>
 
@@ -289,13 +262,9 @@ export default function HomePage() {
                 className="browse-card"
                 onClick={() => goToListings(item.query)}
               >
-                {item.mode === "logo" && item.logo ? (
-                  <img className="browse-card__logo" src={item.logo} alt={item.label} />
-                ) : item.mode === "icon" ? (
-                  <span className="browse-card__text-icon">{item.icon || iconMap[activeBrowseTab] || "🚗"}</span>
-                ) : (
-                  <span className="browse-card__icon" />
-                )}
+                <span className={`browse-card__icon browse-card__icon--${item.icon}`}>
+                  {item.icon === "brand" || item.icon === "text" ? item.label.slice(0, 2).toUpperCase() : ""}
+                </span>
                 <strong>{item.label}</strong>
               </button>
             ))}

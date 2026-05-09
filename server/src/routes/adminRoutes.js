@@ -17,11 +17,24 @@ router.get("/overview", async (req, res) => {
     ChatThread.countDocuments(),
   ]);
 
-  const [activeListings, verifiedListings, suspiciousListings, blockedUsers] = await Promise.all([
+  const [activeListings, verifiedListings, suspiciousListings, blockedUsers, roleStats, cityStats, brandStats, monthlyListings] = await Promise.all([
     Listing.countDocuments({ status: "active" }),
     Listing.countDocuments({ verified: true }),
     Listing.countDocuments({ suspicious: true }),
     User.countDocuments({ status: "blocked" }),
+    User.aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }, { $sort: { count: -1 } }]),
+    Listing.aggregate([{ $group: { _id: "$city", count: { $sum: 1 } } }, { $sort: { count: -1 } }, { $limit: 8 }]),
+    Listing.aggregate([{ $group: { _id: "$brand", count: { $sum: 1 } } }, { $sort: { count: -1 } }, { $limit: 8 }]),
+    Listing.aggregate([
+      {
+        $group: {
+          _id: { year: { $year: "$createdAt" }, month: { $month: "$createdAt" } },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { "_id.year": 1, "_id.month": 1 } },
+      { $limit: 12 },
+    ]),
   ]);
 
   res.json({
@@ -33,6 +46,13 @@ router.get("/overview", async (req, res) => {
       verifiedListings,
       suspiciousListings,
       blockedUsers,
+      roleStats: roleStats.map((item) => ({ label: item._id || "unknown", value: item.count })),
+      cityStats: cityStats.map((item) => ({ label: item._id || "Unknown", value: item.count })),
+      brandStats: brandStats.map((item) => ({ label: item._id || "Unknown", value: item.count })),
+      monthlyListings: monthlyListings.map((item) => ({
+        label: `${item._id.month}/${String(item._id.year).slice(-2)}`,
+        value: item.count,
+      })),
     },
   });
 });

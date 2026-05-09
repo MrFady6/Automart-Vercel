@@ -171,20 +171,14 @@ router.get("/:id", async (req, res) => {
 router.post("/", protect, allowRoles("seller", "admin"), async (req, res) => {
   const payload = { ...req.body };
   const docs = payload.verificationDocs || {};
-  if (
-    req.user.role === "seller" &&
-    (!docs.cnicImage || !docs.numberPlateImage || !docs.vehicleBookImage)
-  ) {
-    return res.status(400).json({
-      message: "Seller verification requires CNIC, number plate, and vehicle copy images.",
-    });
-  }
+  const hasAllDocs = Boolean(docs.cnicImage && docs.numberPlateImage && docs.vehicleBookImage);
 
   payload.seller = req.user._id;
   payload.title = payload.title || `${payload.year} ${payload.brand} ${payload.model} ${payload.variant || ""}`.trim();
   payload.images = Array.isArray(payload.images) ? payload.images : [];
   payload.features = Array.isArray(payload.features) ? payload.features : [];
-  payload.status = req.user.role === "admin" ? payload.status || "active" : payload.status || "pending";
+  payload.status = req.user.role === "admin" ? payload.status || "active" : hasAllDocs ? "pending" : "pending";
+  payload.verified = req.user.role === "admin" ? Boolean(payload.verified) : false;
 
   const listing = await Listing.create(payload);
   res.status(201).json({ listing: await formatListing(listing, req.user) });

@@ -8,6 +8,8 @@ const chatRoutes = require("./routes/chatRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const metaRoutes = require("./routes/metaRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
+const locationRoutes = require("./routes/locationRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
@@ -23,7 +25,8 @@ app.use(
   cors({
     origin(origin, callback) {
       const allowedOrigins = getAllowedOrigins();
-      if (!origin || allowedOrigins.includes(origin)) {
+      const isVercelPreview = /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin || "");
+      if (!origin || allowedOrigins.includes(origin) || isVercelPreview) {
         return callback(null, true);
       }
       return callback(new Error(`CORS blocked for origin: ${origin}`));
@@ -62,6 +65,8 @@ app.use("/api/chat", chatRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/meta", metaRoutes);
 app.use("/api/uploads", uploadRoutes);
+app.use("/api/location", locationRoutes);
+app.use("/api/ai", aiRoutes);
 
 app.get(/^(?!\/api).*/, (req, res) => {
   res.sendFile(path.join(clientDistPath, "index.html"), (error) => {
